@@ -16,6 +16,7 @@ body {
 	background-color: #10121A;
 	color: #ffffff;
 	font-family: 'ChooseSpaces', sans-serif;
+	letter-spacing: 0.04em;
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
@@ -33,6 +34,7 @@ body {
 	font-weight: 300;
 }
 
+
 header {
 	display: flex;
 	align-items: center;
@@ -41,7 +43,6 @@ header {
 	position: sticky;
 	top: 0;
 	z-index: 100;
-	margin-bottom: 150px;
 }
 
 .header-brand {
@@ -72,7 +73,7 @@ header {
 	line-height: 1;
 }
 
-.header-brand>a {
+.header-brand > a {
 	display: flex;
 	align-items: center;
 	text-decoration: none;
@@ -100,6 +101,7 @@ header {
 	padding: 10px 22px;
 	font-family: 'ChooseSpaces', sans-serif;
 	font-size: 13px;
+	letter-spacing: 0.08em;
 	cursor: pointer;
 }
 
@@ -111,8 +113,10 @@ header {
 	padding: 10px 22px;
 	font-family: 'ChooseSpaces', sans-serif;
 	font-size: 13px;
+	letter-spacing: 0.08em;
 	cursor: pointer;
 }
+
 
 main {
 	flex: 1;
@@ -123,11 +127,13 @@ main {
 }
 
 .hero {
-	flex: 1;
+	height: calc(100vh - 72px);
+	min-height: 480px;
+	max-height: 960px;
 	display: flex;
 	align-items: center;
-	padding: 60px 40px;
-	gap: 60px;
+	padding: clamp(30px, 4.5vw, 80px) clamp(24px, 3.5vw, 80px);
+	gap: clamp(30px, 4.5vw, 80px);
 }
 
 .planet {
@@ -161,25 +167,24 @@ main {
 	flex-direction: column;
 	position: relative;
 	z-index: 1;
-	margin-bottom: 150px;
 }
 
 .hero-tag {
-	font-size: 11px;
+	font-size: clamp(10px, 0.85vw, 13px);
 	letter-spacing: 0.15em;
 	color: #5380FF;
-	margin-bottom: 18px;
+	margin-bottom: clamp(12px, 1.4vw, 22px);
 	font-family: 'Inter', sans-serif;
 	font-weight: 500;
 }
 
 .hero-title {
-	font-size: 68px;
+	font-size: clamp(42px, 5.2vw, 88px);
 	line-height: 1.05;
 	font-family: 'ChooseSpaces', sans-serif;
 	font-weight: normal;
 	color: #fff;
-	margin-bottom: 14px;
+	margin-bottom: clamp(10px, 1vw, 18px);
 }
 
 .hero-underline {
@@ -191,9 +196,9 @@ main {
 }
 
 .hero-subtitle {
-	font-size: 16px;
+	font-size: clamp(13px, 1.15vw, 19px);
 	color: #8491AF;
-	margin-bottom: 36px;
+	margin-bottom: clamp(24px, 2.5vw, 44px);
 }
 
 .hero-actions {
@@ -207,9 +212,9 @@ main {
 	color: #fff;
 	border: none;
 	border-radius: 10px;
-	padding: 14px 30px;
+	padding: clamp(12px, 1vw, 17px) clamp(22px, 2.2vw, 38px);
 	font-family: 'ChooseSpaces', sans-serif;
-	font-size: 14px;
+	font-size: clamp(13px, 1.05vw, 16px);
 	cursor: pointer;
 }
 
@@ -218,32 +223,32 @@ main {
 	color: #fff;
 	border: none;
 	border-radius: 10px;
-	padding: 14px 30px;
+	padding: clamp(12px, 1vw, 17px) clamp(22px, 2.2vw, 38px);
 	font-family: 'ChooseSpaces', sans-serif;
-	font-size: 14px;
+	font-size: clamp(13px, 1.05vw, 16px);
 	cursor: pointer;
 }
 
+
 .hero-right {
 	flex-shrink: 0;
-	width: 420px;
+	width: clamp(300px, 34vw, 520px);
 	position: relative;
 	z-index: 1;
-	margin-bottom: 150px;
 }
 
 .prism-card {
 	background-color: #161C2D;
 	border: 1px solid #252C40;
 	border-radius: 20px;
-	padding: 36px;
+	padding: clamp(24px, 2.8vw, 44px);
 	display: flex;
 	flex-direction: column;
-	gap: 28px;
+	gap: clamp(18px, 2.2vw, 36px);
 }
 
 .card-title {
-	font-size: 52px;
+	font-size: clamp(36px, 4vw, 64px);
 	font-family: 'ChooseSpaces', sans-serif;
 	font-weight: normal;
 	color: #fff;
@@ -287,14 +292,14 @@ main {
 }
 
 .stat-value {
-	font-size: 30px;
+	font-size: clamp(22px, 2.3vw, 38px);
 	font-weight: normal;
 	color: #fff;
 	font-family: 'Inter', sans-serif;
 }
 
 .stat-label {
-	font-size: 13px;
+	font-size: clamp(11px, 0.9vw, 15px);
 	color: #8491AF;
 	font-family: 'Inter', sans-serif;
 }
@@ -302,11 +307,11 @@ main {
 .card-online {
 	background-color: #1D2438;
 	border-radius: 10px;
-	padding: 14px 18px;
+	padding: clamp(10px, 1vw, 16px) clamp(14px, 1.3vw, 20px);
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	font-size: 13px;
+	font-size: clamp(11px, 0.9vw, 14px);
 	color: #8491AF;
 	font-family: 'Inter', sans-serif;
 }
@@ -318,6 +323,7 @@ main {
 	background-color: #22C55E;
 	flex-shrink: 0;
 }
+
 
 .features {
 	padding: 50px 40px;
@@ -377,6 +383,7 @@ main {
 	font-family: 'Inter', sans-serif;
 }
 
+
 footer {
 	padding: 22px 40px;
 	display: flex;
@@ -407,26 +414,10 @@ footer .name {
 	color: #fff;
 }
 
+
 @media (max-width: 1024px) {
 	header {
 		padding: 16px 24px;
-	}
-
-	.hero {
-		padding: 50px 24px;
-		gap: 40px;
-	}
-
-	.hero-right {
-		width: 340px;
-	}
-
-	.hero-title {
-		font-size: 56px;
-	}
-
-	.card-title {
-		font-size: 42px;
 	}
 
 	.features {
@@ -445,9 +436,12 @@ footer .name {
 	}
 
 	.hero {
+		height: auto;
+		min-height: auto;
+		max-height: none;
 		flex-direction: column;
-		padding: 48px 24px;
-		gap: 40px;
+		padding: 40px 24px;
+		gap: 36px;
 		align-items: stretch;
 	}
 
@@ -457,7 +451,11 @@ footer .name {
 	}
 
 	.hero-underline {
-		margin: 0 auto 28px;
+		margin: 0 auto 24px;
+	}
+
+	.hero-title {
+		font-size: 48px;
 	}
 
 	.hero-actions {
@@ -466,12 +464,8 @@ footer .name {
 
 	.hero-right {
 		width: 100%;
-		max-width: 500px;
+		max-width: 480px;
 		margin: 0 auto;
-	}
-
-	.hero-title {
-		font-size: 52px;
 	}
 
 	.features {
@@ -500,16 +494,12 @@ footer .name {
 	}
 
 	.hero {
-		padding: 36px 16px;
-		gap: 32px;
+		padding: 32px 16px;
+		gap: 28px;
 	}
 
 	.hero-title {
-		font-size: 40px;
-	}
-
-	.hero-subtitle {
-		font-size: 14px;
+		font-size: 38px;
 	}
 
 	.hero-actions {
@@ -524,12 +514,8 @@ footer .name {
 	}
 
 	.prism-card {
-		padding: 24px;
-		gap: 20px;
-	}
-
-	.card-title {
-		font-size: 36px;
+		padding: 22px;
+		gap: 18px;
 	}
 
 	.stat-value {
@@ -537,7 +523,7 @@ footer .name {
 	}
 
 	.card-stats {
-		gap: 24px;
+		gap: 20px;
 	}
 
 	.features {
@@ -557,5 +543,14 @@ footer .name {
 		gap: 10px;
 		text-align: center;
 		padding: 20px 16px;
+	}
+}
+
+@media (max-height: 560px) and (min-width: 600px) {
+	.hero {
+		height: auto;
+		min-height: auto;
+		max-height: none;
+		padding: 24px 32px;
 	}
 }
