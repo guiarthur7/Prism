@@ -1,0 +1,44 @@
+@font-face {
+	font-family: 'ChooseSpaces';
+	src: url('/src/font/CHOOSE-SPACES-DEMO-BF69e5f9adee9d9.otf') format('opentype'),
+	     url('/src/font/CHOOSE-SPACES-DEMO-BF69e5f9ae9641c.ttf') format('truetype');
+	font-weight: normal;
+	font-style: normal;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: #000;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 100vh;
+}
+
+img {
+	width: 80px;
+	margin-bottom: 24px;
+}
+
+h1 {
+	color: #fff;
+	font-size: 64px;
+	letter-spacing: 0.02em;
+	line-height: 1;
+}
+
+h1 span.name {
+	font-family: 'ChooseSpaces', sans-serif;
+	font-weight: normal;
+}
+
+h1 span.dot {
+	font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	font-weight: 300;
+}
