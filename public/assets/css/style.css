@@ -1,7 +1,7 @@
 @font-face {
 	font-family: 'ChooseSpaces';
-	src: url('/src/font/CHOOSE-SPACES-DEMO-BF69e5f9adee9d9.otf') format('opentype'),
-		url('/src/font/CHOOSE-SPACES-DEMO-BF69e5f9ae9641c.ttf') format('truetype');
+	src: url('/assets/fonts/CHOOSE-SPACES-DEMO-BF69e5f9adee9d9.otf') format('opentype'),
+		url('/assets/fonts/CHOOSE-SPACES-DEMO-BF69e5f9ae9641c.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 }
