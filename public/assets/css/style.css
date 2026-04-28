@@ -73,7 +73,7 @@ header {
 	line-height: 1;
 }
 
-.header-brand > a {
+.header-brand>a {
 	display: flex;
 	align-items: center;
 	text-decoration: none;
@@ -103,6 +103,7 @@ header {
 	font-size: 13px;
 	letter-spacing: 0.08em;
 	cursor: pointer;
+	text-decoration: none;
 }
 
 .btn-signup {
@@ -115,6 +116,7 @@ header {
 	font-size: 13px;
 	letter-spacing: 0.08em;
 	cursor: pointer;
+	text-decoration: none;
 }
 
 
