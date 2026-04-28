@@ -5,26 +5,101 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Prism.</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
 
+	<div class="planet planet-1"></div>
+	<div class="planet planet-2"></div>
+
 	<header>
-		<img src="/src/img/PrismLogo.png" alt="Prism logo">
-		<div class="header-content">
-			<h1 class="head-name"><span class="name">Prism</span><span class="dot">.</span></h1>
-			<div class="underline"></div>
+		<div class="header-brand">
+			<a href="/index.html">
+				<img src="/src/img/PrismLogo.png" alt="Prism logo">
+			</a>
+			<div class="header-title">
+				<a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
+				<div class="brand-underline"></div>
+			</div>
 		</div>
-		<button class="log">Connexion</button>
-		<button class="reg">
-			<span class="name">Inscription</span>
-		</button>
+		<div class="header-buttons">
+			<button class="btn-login">Connexion</button>
+			<button class="btn-signup">S<span class="apo">'</span>inscrire</button>
+		</div>
 	</header>
 
-	<div class="prism-section">
-		<h1><span class="name">Entrez dans<br>le forum</span><span class="dot">.</span></h1>
-	</div>
+	<main>
+		<section class="hero">
+			<div class="hero-left">
+				<p class="hero-tag">FORUM COMMUNAUTAIRE</p>
+				<h1 class="hero-title">Entrez dans<br>le forum<span class="dot">.</span></h1>
+				<div class="hero-underline"></div>
+				<p class="hero-subtitle">Prism<span class="dot">.</span>&nbsp; Propulsez votre passion pour l<span class="apo">'</span>espace</p>
+				<div class="hero-actions">
+					<button class="btn-primary">Rejoindre maintenant</button>
+					<button class="btn-dark">Se connecter</button>
+				</div>
+			</div>
+			<div class="hero-right">
+				<div class="prism-card">
+					<h2 class="card-title">Prism<span class="dot">.</span></h2>
+					<div class="card-lines">
+						<div class="card-line line-blue"></div>
+						<div class="card-line line-purple"></div>
+						<div class="card-line line-teal"></div>
+					</div>
+					<div class="card-stats">
+						<div class="stat">
+							<span class="stat-value">2.4k</span>
+							<span class="stat-label">Membres</span>
+						</div>
+						<div class="stat">
+							<span class="stat-value">18k</span>
+							<span class="stat-label">Posts</span>
+						</div>
+						<div class="stat">
+							<span class="stat-value">94k</span>
+							<span class="stat-label">Likes</span>
+						</div>
+					</div>
+					<div class="card-online">
+						<span class="online-dot"></span>
+						<span>143 utilisateurs connectes maintenant</span>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<section class="features">
+		<div class="features-header">
+			<h2><span class="inter">Bienvenue sur </span><span class="name">Prism<span class="dot">.</span></span></h2>
+			<p>Un espace ouvert a la discussion, au partage d<span class="apo">'</span>idees et a la decouverte<span class="dot">.</span></p>
+		</div>
+		<div class="features-grid">
+			<div class="feature-card">
+				<h3>Posts et Discussions</h3>
+				<p>Publiez et commentez librement</p>
+			</div>
+			<div class="feature-card">
+				<h3>Reseau Social</h3>
+				<p>Decouvrez les profils membres</p>
+			</div>
+			<div class="feature-card">
+				<h3>Recherche Avancee</h3>
+				<p>Filtrez par date, likes, commentaires</p>
+			</div>
+		</div>
+	</section>
+
+	<footer>
+		<span>Conditions generales d<span class="apo">'</span>utilisation</span>
+		<span>Made with <span class="heart">♥</span> by <a href="/about.html" class="footer-team"><span class="name">Prism<span class="dot">.</span></span> team<span class="dot">.</span></a></span>
+	</footer>
 
 </body>
 

@@ -1,0 +1,147 @@
+.about-hero {
+	padding: 36px 40px 40px;
+	position: relative;
+	z-index: 1;
+}
+
+.about-title {
+	font-size: 48px;
+	line-height: 1.05;
+	font-family: 'ChooseSpaces', sans-serif;
+	font-weight: normal;
+	color: #fff;
+	margin: 28px 0 24px;
+}
+
+.about-context {
+	font-family: 'Inter', sans-serif;
+	font-size: 15px;
+	color: #8491AF;
+	max-width: 560px;
+	line-height: 1.6;
+}
+
+.about-context strong {
+	color: #c5cde0;
+	font-weight: 600;
+}
+
+.team-section {
+	padding: 20px 40px 80px;
+	position: relative;
+	z-index: 1;
+}
+
+.team-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 18px;
+	max-width: 860px;
+}
+
+.member-card {
+	background-color: #161C2D;
+	border: 1px solid #252C40;
+	border-radius: 16px;
+	padding: 28px 28px;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	text-decoration: none;
+	color: inherit;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.member-link:hover {
+	border-color: #5380FF;
+	background-color: #1a2240;
+}
+
+.member-link:hover .member-arrow {
+	color: #5380FF;
+}
+
+.member-avatar {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background-color: #252C40;
+	border: 1px solid #3a4460;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: 'ChooseSpaces', sans-serif;
+	font-size: 20px;
+	color: #8491AF;
+	flex-shrink: 0;
+}
+
+.member-info {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	flex: 1;
+}
+
+.member-name {
+	font-family: 'Inter', sans-serif;
+	font-size: 16px;
+	font-weight: 600;
+	color: #fff;
+}
+
+.member-url {
+	font-family: 'Inter', sans-serif;
+	font-size: 12px;
+	color: #5380FF;
+}
+
+.member-arrow {
+	font-size: 18px;
+	color: #3a4460;
+	flex-shrink: 0;
+	transition: color 0.2s;
+}
+
+
+.footer-team {
+	text-decoration: none;
+	color: inherit;
+}
+
+.footer-team:hover {
+	color: #fff;
+}
+
+
+@media (max-width: 768px) {
+	.about-hero {
+		padding: 50px 24px 32px;
+	}
+
+	.about-title {
+		font-size: 52px;
+	}
+
+	.team-section {
+		padding: 16px 24px 60px;
+	}
+
+	.team-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 480px) {
+	.about-hero {
+		padding: 36px 16px 28px;
+	}
+
+	.about-title {
+		font-size: 40px;
+	}
+
+	.team-section {
+		padding: 12px 16px 48px;
+	}
+}
