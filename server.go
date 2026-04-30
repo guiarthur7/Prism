@@ -1,11 +1,90 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
+	"log"
 	"net/http"
+	"strings"
+
+	_ "github.com/glebarez/go-sqlite"
 )
 
+var DB *sql.DB
+
+func InitDB() {
+	var err error
+	dbstring := "./database.db"
+
+	DB, err = sql.Open("sqlite", dbstring)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	creerTableUsers := `CREATE TABLE Users (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		email VARCHAR(255) NOT NULL,
+		username VARCHAR(255) NOT NULL,
+		password VARCHAR(255) NOT NULL,
+		pdp VARCHAR(255)
+	);`
+
+	_, err = DB.Exec(creerTableUsers)
+
+	if err != nil && !strings.Contains(err.Error(), "already exists") {
+		log.Fatal(err)
+	}
+
+	creerTablePost := `CREATE TABLE Post (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+    	titre VARCHAR(255),
+    	contenu TEXT,
+    	auteurId INTEGER NOT NULL,
+    	datePublication DATETIME,
+    	nbLikes INTEGER DEFAULT 0,
+    	FOREIGN KEY (auteurId) REFERENCES Users(id)
+	);`
+
+	_, err = DB.Exec(creerTablePost)
+
+	if err != nil && !strings.Contains(err.Error(), "already exists") {
+		log.Fatal(err)
+	}
+
+	creerTableLike := `CREATE TABLE Like (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		userId INTEGER NOT NULL,
+		postId INTEGER NOT NULL,
+		dateAjout DATETIME,
+		FOREIGN KEY (userId) REFERENCES Users(id),
+		FOREIGN KEY (postId) REFERENCES Post(id)
+	);`
+
+	_, err = DB.Exec(creerTableLike)
+
+	if err != nil && !strings.Contains(err.Error(), "already exists") {
+		log.Fatal(err)
+	}
+
+	creerTableCommentaire := `CREATE TABLE Commentaire (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		contenu VARCHAR(255) NOT NULL,
+		auteurId INTEGER NOT NULL,
+		postId INTEGER NOT NULL,
+		datePublication DATETIME,
+		FOREIGN KEY (auteurId) REFERENCES Users(id),
+		FOREIGN KEY (postId) REFERENCES Post(id)
+	);`
+
+	_, err = DB.Exec(creerTableCommentaire)
+
+	if err != nil && !strings.Contains(err.Error(), "already exists") {
+		log.Fatal(err)
+	}
+}
+
 func main() {
+	InitDB()
 	http.Handle("/", http.FileServer(http.Dir("public")))
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
