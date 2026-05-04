@@ -407,12 +407,14 @@ footer .name {
 	color: #e74c3c;
 }
 
-.footer-team {
+.footer-team,
+.footer-cgu {
 	text-decoration: none;
 	color: inherit;
 }
 
-.footer-team:hover {
+.footer-team:hover,
+.footer-cgu:hover {
 	color: #fff;
 }
 

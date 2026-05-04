@@ -114,6 +114,9 @@ func main() {
 	http.HandleFunc("/forum.html", func(w http.ResponseWriter, r *http.Request) {
 		renderPage(w, "forum.html")
 	})
+	http.HandleFunc("/cgu.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "cgu.html")
+	})
 
 	http.HandleFunc("/register", RegisterHandler)
 	http.HandleFunc("/login", LoginHandler)
