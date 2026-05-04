@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"html/template"
 	"log"
 	"net/http"
 	"strings"
@@ -83,10 +84,37 @@ func InitDB() {
 	}
 }
 
+func renderPage(w http.ResponseWriter, page string) {
+	tmpl, err := template.ParseFiles("public/"+page, "templates/footer.html")
+	if err != nil {
+		http.Error(w, "Erreur lors du chargement de la page", http.StatusInternalServerError)
+		return
+	}
+	tmpl.Execute(w, nil)
+}
+
 func main() {
 	InitDB()
-	http.Handle("/", http.FileServer(http.Dir("public")))
-	http.handleFunc("/forum", ForumHandlker)
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			renderPage(w, "index.html")
+			return
+		}
+		http.NotFound(w, r)
+	})
+	http.HandleFunc("/about.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "about.html")
+	})
+	http.HandleFunc("/login.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "login.html")
+	})
+	http.HandleFunc("/register.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "register.html")
+	})
+	http.HandleFunc("/forum", ForumHandler)
+	http.Handle("/assets/", http.FileServer(http.Dir("public")))
+
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }
