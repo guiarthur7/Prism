@@ -11,6 +11,8 @@ import (
 )
 
 var DB *sql.DB
+var sessions = make(map[string]string)
+var sessionUsers = make(map[string]string)
 
 func InitDB() {
 	var err error
@@ -86,6 +88,11 @@ func InitDB() {
 func main() {
 	InitDB()
 	http.Handle("/", http.FileServer(http.Dir("public")))
+
+	http.HandleFunc("/register", RegisterHandler)
+	http.HandleFunc("/login", LoginHandler)
+	http.HandleFunc("/home", HomeHandler)
+
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }
