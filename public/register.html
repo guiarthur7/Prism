@@ -1,20 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/assets/css/login.css">
-    <title>Inscription - Prism</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Inscription - Prism.</title>
+	<link rel="icon" href="/assets/images/prism.ico" type="image/x-icon">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/assets/css/style.css">
+	<link rel="stylesheet" href="/assets/css/login.css">
 </head>
 
 <body>
-    <form action="/register" method="POST">
-        <input type="text" name="username" placeholder="Nom d'utilisateur">
-        <input type="text" name="email" placeholder="Email">
-        <input type="password" name="password" placeholder="Mot de passe">
-        <button type="submit">Créer mon compte</button>
-    </form>
+
+	<div class="planet planet-1"></div>
+	<div class="planet planet-2"></div>
+
+	<header>
+		<div class="header-brand">
+			<a href="/index.html">
+				<img src="/assets/images/PrismLogo.png" alt="Prism logo">
+			</a>
+			<div class="header-title">
+				<a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
+				<div class="brand-underline"></div>
+			</div>
+		</div>
+		<div class="header-buttons">
+			<a href="/login.html" class="btn-login">Connexion</a>
+			<a href="/register.html" class="btn-signup">Inscription</a>
+		</div>
+	</header>
+
+	<main>
+		<section class="auth-section">
+			<div class="auth-card">
+
+				<div class="auth-header">
+					<div class="auth-brand">
+						<img src="/assets/images/PrismLogo.png" alt="Prism logo">
+						<h1 class="auth-title">Prism<span class="dot">.</span></h1>
+					</div>
+					<div class="auth-lines">
+						<div class="auth-line line-blue"></div>
+						<div class="auth-line line-purple"></div>
+						<div class="auth-line line-teal"></div>
+					</div>
+				</div>
+
+				<p class="auth-heading">Inscription</p>
+
+				<form action="/register" method="POST" class="auth-form">
+					<input type="text" name="username" placeholder="Nom d'utilisateur" class="form-input">
+					<input type="text" name="email" placeholder="Email" class="form-input">
+					<input type="password" name="password" placeholder="Mot de passe" class="form-input">
+					<button type="submit" class="btn-primary auth-btn">Créer mon compte</button>
+				</form>
+
+				<p class="auth-switch">Déjà membre ? <a href="/login.html">Se connecter</a></p>
+
+			</div>
+		</section>
+	</main>
+
+	{{template "footer" .}}
+
 </body>
 
 </html>
