@@ -97,7 +97,23 @@ func renderPage(w http.ResponseWriter, page string) {
 
 func main() {
 	InitDB()
-	http.Handle("/", http.FileServer(http.Dir("public")))
+	http.Handle("/assets/", http.FileServer(http.Dir("public")))
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "index.html")
+	})
+	http.HandleFunc("/login.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "login.html")
+	})
+	http.HandleFunc("/register.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "register.html")
+	})
+	http.HandleFunc("/about.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "about.html")
+	})
+	http.HandleFunc("/forum.html", func(w http.ResponseWriter, r *http.Request) {
+		renderPage(w, "forum.html")
+	})
 
 	http.HandleFunc("/register", RegisterHandler)
 	http.HandleFunc("/login", LoginHandler)
