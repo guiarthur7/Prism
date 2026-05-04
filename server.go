@@ -91,6 +91,7 @@ func main() {
 
 	http.HandleFunc("/register", RegisterHandler)
 	http.HandleFunc("/login", LoginHandler)
+	http.HandleFunc("/forum", ForumHandler)
 	http.HandleFunc("/home", HomeHandler)
 
 	fmt.Println("Serveur démarré sur http://localhost:8080")

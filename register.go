@@ -24,18 +24,18 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var existingUsername string
+
 	err := DB.QueryRow("SELECT username FROM Users WHERE username = ?", user.Username).Scan(&existingUsername)
-
-	var existingEmail string
-	err = DB.QueryRow("SELECT username FROM Users WHERE email = ?", user.Email).Scan(&existingEmail)
-
 	if err == nil {
-		http.Error(w, "Cet email est déjà pris", http.StatusBadRequest)
+		http.Error(w, "Ce nom d'utilisateur est déjà pris", http.StatusBadRequest)
 		return
 	}
 
+	var existingEmail string
+
+	err = DB.QueryRow("SELECT email FROM Users WHERE email = ?", user.Email).Scan(&existingEmail)
 	if err == nil {
-		http.Error(w, "Ce nom d'utilisateur est déjà pris", http.StatusBadRequest)
+		http.Error(w, "Cet email est déjà pris", http.StatusBadRequest)
 		return
 	}
 
@@ -50,7 +50,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = DB.Exec(`INSERT INTO Users(email, username, password) VALUES (?, ?, ?)`, user.Username, string(hashedPassword), user.Email)
+	_, err = DB.Exec(`INSERT INTO Users(email, username, password) VALUES (?, ?, ?)`, user.Email, user.Username, string(hashedPassword))
 
 	if err != nil {
 		http.Error(w, "Erreur lors de l'inscription", http.StatusInternalServerError)
