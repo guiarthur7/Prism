@@ -1,54 +1,20 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/assets/css/login.css">
     <title>Connexion - Prism</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
-    <div class="planet planet-1"></div>
-    <div class="planet planet-2"></div>
-
-    <header>
-        <div class="header-brand">
-            <a href="/">
-                <img src="/assets/images/PrismLogo.png" alt="Prism logo">
-            </a>
-            <div class="header-title">
-                <a href="/" class="brand-name">Prism<span class="dot">.</span></a>
-                <div class="brand-underline"></div>
-            </div>
-        </div>
-    </header>
-
-    <main>
-        <section class="login-section">
-            <div class="login-container">
-                <h1>Connexion</h1>
-                <form method="POST" action="/login">
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Mot de passe</label>
-                        <input type="password" id="password" name="password" required>
-                    </div>
-                    <button type="submit" class="btn-primary">Se connecter</button>
-                </form>
-                <p class="login-footer">Pas encore inscrit? <a href="/register.html">Créer un compte</a></p>
-            </div>
-        </section>
-    </main>
-
-    {{template "footer" .}}
-
+    <form action="/login" method="POST">
+        <input type="text" name="username" placeholder="Nom d'utilisateur">
+        <input type="text" name="email" placeholder="Email">
+        <input type="password" name="password" placeholder="Mot de passe">
+        <button type="submit">Se Connecter</button>
+    </form>
 </body>
 
 </html>

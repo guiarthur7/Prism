@@ -12,6 +12,8 @@ import (
 )
 
 var DB *sql.DB
+var sessions = make(map[string]string)
+var sessionUsers = make(map[string]string)
 
 func InitDB() {
 	var err error
@@ -95,25 +97,12 @@ func renderPage(w http.ResponseWriter, page string) {
 
 func main() {
 	InitDB()
+	http.Handle("/", http.FileServer(http.Dir("public")))
 
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
-			renderPage(w, "index.html")
-			return
-		}
-		http.NotFound(w, r)
-	})
-	http.HandleFunc("/about.html", func(w http.ResponseWriter, r *http.Request) {
-		renderPage(w, "about.html")
-	})
-	http.HandleFunc("/login.html", func(w http.ResponseWriter, r *http.Request) {
-		renderPage(w, "login.html")
-	})
-	http.HandleFunc("/register.html", func(w http.ResponseWriter, r *http.Request) {
-		renderPage(w, "register.html")
-	})
+	http.HandleFunc("/register", RegisterHandler)
+	http.HandleFunc("/login", LoginHandler)
 	http.HandleFunc("/forum", ForumHandler)
-	http.Handle("/assets/", http.FileServer(http.Dir("public")))
+	http.HandleFunc("/home", HomeHandler)
 
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
