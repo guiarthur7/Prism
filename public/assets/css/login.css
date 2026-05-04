@@ -33,10 +33,11 @@
 }
 
 .auth-brand img {
-	width: 36px;
-	height: 36px;
+	width: 50px;
+	height: 50px;
 	object-fit: contain;
 	margin-top: -4px;
+	margin-bottom: 7px;
 }
 
 .auth-title {
