@@ -95,13 +95,30 @@ func renderPage(w http.ResponseWriter, page string) {
 	tmpl.Execute(w, nil)
 }
 
+func IndexHandler(w http.ResponseWriter, r *http.Request, nbUser int) {
+	tmpl, err := template.ParseFiles("public/index.html", "templates/footer.html")
+	if err != nil {
+		http.Error(w, "Erreur lors du chargement de la page", http.StatusInternalServerError)
+		return
+	}
+	tmpl.Execute(w, nbUser)
+}
+
 func main() {
 	InitDB()
+
+	var nbUser int
+	err := DB.QueryRow("SELECT COUNT(*) FROM Users").Scan(&nbUser)
+
+	if err != nil {
+		return
+	}
 	http.Handle("/assets/", http.FileServer(http.Dir("public")))
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		renderPage(w, "index.html")
+		IndexHandler(w, r, nbUser)
 	})
+
 	http.HandleFunc("/login.html", func(w http.ResponseWriter, r *http.Request) {
 		renderPage(w, "login.html")
 	})
