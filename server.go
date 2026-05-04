@@ -86,6 +86,7 @@ func InitDB() {
 func main() {
 	InitDB()
 	http.Handle("/", http.FileServer(http.Dir("public")))
+	http.handleFunc("/forum", ForumHandlker)
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
 }
