@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	_ "github.com/glebarez/go-sqlite"
+	"github.com/joho/godotenv"
 )
 
 var DB *sql.DB
@@ -90,6 +91,21 @@ func InitDB() {
 	if err != nil && !strings.Contains(err.Error(), "already exists") {
 		log.Fatal(err)
 	}
+
+	creerTableResetTokens := `CREATE TABLE PasswordResetTokens (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		userId INTEGER NOT NULL,
+		token VARCHAR(64) NOT NULL UNIQUE,
+		expiresAt DATETIME NOT NULL,
+		usedAt DATETIME,
+		FOREIGN KEY (userId) REFERENCES Users(id)
+	);`
+
+	_, err = DB.Exec(creerTableResetTokens)
+
+	if err != nil && !strings.Contains(err.Error(), "already exists") {
+		log.Fatal(err)
+	}
 }
 
 func renderPage(w http.ResponseWriter, page string) {
@@ -133,6 +149,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	godotenv.Load()
 	InitDB()
 
 	http.Handle("/assets/", http.FileServer(http.Dir("public")))
@@ -159,6 +176,11 @@ func main() {
 	http.HandleFunc("/login", LoginHandler)
 	http.HandleFunc("/forum", ForumHandler)
 	http.HandleFunc("/home", HomeHandler)
+
+	http.HandleFunc("/forgot-password.html", ForgotPasswordPageHandler)
+	http.HandleFunc("/forgot-password", ForgotPasswordHandler)
+	http.HandleFunc("/reset-password.html", ResetPasswordPageHandler)
+	http.HandleFunc("/reset-password", ResetPasswordHandler)
 
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
