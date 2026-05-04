@@ -15,6 +15,12 @@ var DB *sql.DB
 var sessions = make(map[string]string)
 var sessionUsers = make(map[string]string)
 
+type PageData struct {
+	NbUser int
+	NbLike int
+	NbPost int
+}
+
 func InitDB() {
 	var err error
 	dbstring := "./database.db"
@@ -95,29 +101,43 @@ func renderPage(w http.ResponseWriter, page string) {
 	tmpl.Execute(w, nil)
 }
 
-func IndexHandler(w http.ResponseWriter, r *http.Request, nbUser int) {
+func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := template.ParseFiles("public/index.html", "templates/footer.html")
 	if err != nil {
 		http.Error(w, "Erreur lors du chargement de la page", http.StatusInternalServerError)
 		return
 	}
-	tmpl.Execute(w, nbUser)
+
+	data := PageData{
+		NbUser: 0,
+		NbLike: 0,
+		NbPost: 0,
+	}
+
+	err = DB.QueryRow("SELECT COUNT(*) FROM Users").Scan(&data.NbUser)
+	if err != nil {
+		return
+	}
+
+	err = DB.QueryRow("SELECT COUNT(*) FROM Post").Scan(&data.NbPost)
+	if err != nil {
+		return
+	}
+
+	err = DB.QueryRow("SELECT COUNT(*) FROM Like").Scan(&data.NbLike)
+	if err != nil {
+		return
+	}
+
+	tmpl.Execute(w, data)
 }
 
 func main() {
 	InitDB()
 
-	var nbUser int
-	err := DB.QueryRow("SELECT COUNT(*) FROM Users").Scan(&nbUser)
-
-	if err != nil {
-		return
-	}
 	http.Handle("/assets/", http.FileServer(http.Dir("public")))
 
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		IndexHandler(w, r, nbUser)
-	})
+	http.HandleFunc("/", IndexHandler)
 
 	http.HandleFunc("/login.html", func(w http.ResponseWriter, r *http.Request) {
 		renderPage(w, "login.html")
