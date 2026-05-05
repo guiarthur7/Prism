@@ -1,0 +1,93 @@
+.guest-banner {
+	background-color: #1A2030;
+	border-bottom: 1px solid #252C40;
+	padding: 12px clamp(24px, 4vw, 80px);
+	text-align: center;
+	font-family: 'Inter', sans-serif;
+	font-size: 13px;
+	color: #8491AF;
+	position: relative;
+	z-index: 10;
+}
+
+.guest-banner a {
+	color: #5380FF;
+	text-decoration: none;
+}
+
+.guest-banner a:hover {
+	text-decoration: underline;
+}
+
+.forum-section {
+	flex: 1;
+	padding: clamp(32px, 4vw, 64px) clamp(24px, 6vw, 120px);
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.forum-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.forum-title {
+	font-size: 32px;
+	font-family: 'ChooseSpaces', sans-serif;
+	font-weight: normal;
+	color: #fff;
+}
+
+.btn-new-post {
+	padding: 11px 24px;
+	font-family: 'Inter', sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	background-color: #5380FF;
+	color: #fff;
+	border: none;
+	border-radius: 10px;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+.btn-new-post:hover {
+	background-color: #3f66e0;
+}
+
+.forum-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.forum-empty {
+	font-family: 'Inter', sans-serif;
+	font-size: 14px;
+	color: #3A4560;
+	text-align: center;
+	padding: 60px 0;
+}
+
+.header-username {
+	font-family: 'Inter', sans-serif;
+	font-size: 13px;
+	color: #8491AF;
+	padding: 10px 16px;
+	background-color: #1E2436;
+	border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+	.forum-section {
+		padding: 28px 20px;
+	}
+
+	.forum-title {
+		font-size: 26px;
+	}
+}
