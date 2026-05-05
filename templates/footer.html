@@ -1,4 +1,61 @@
 {{define "footer"}}
+<style>
+    footer {
+        padding: 22px 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 100px;
+        font-size: 12px;
+        color: #8491AF;
+        font-family: 'Inter', sans-serif;
+        position: relative;
+        z-index: 1;
+    }
+
+    footer .name {
+        font-family: 'ChooseSpaces', sans-serif;
+    }
+
+    .heart {
+        color: #e74c3c;
+    }
+
+    .footer-team,
+    .footer-cgu {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .footer-team:hover,
+    .footer-cgu:hover {
+        color: #fff;
+    }
+
+    @media (max-width: 1024px) {
+        footer {
+            padding: 22px 24px;
+            gap: 60px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        footer {
+            gap: 40px;
+            padding: 20px 24px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        footer {
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+            padding: 20px 16px;
+        }
+    }
+</style>
+
 <footer>
     <a href="/cgu.html" class="footer-cgu">Conditions generales d<span class="apo">'</span>utilisation</a>
     <span>Made with <span class="heart">♥</span> by <a href="/about.html" class="footer-team"><span

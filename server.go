@@ -93,7 +93,7 @@ func InitDB() {
 }
 
 func renderPage(w http.ResponseWriter, page string) {
-	tmpl, err := template.ParseFiles("public/"+page, "templates/footer.html")
+	tmpl, err := template.ParseFiles("public/"+page, "templates/footer.html", "templates/header.html")
 	if err != nil {
 		http.Error(w, "Erreur lors du chargement de la page", http.StatusInternalServerError)
 		return
@@ -102,7 +102,7 @@ func renderPage(w http.ResponseWriter, page string) {
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("public/index.html", "templates/footer.html")
+	tmpl, err := template.ParseFiles("public/index.html", "templates/footer.html", "templates/header.html")
 	if err != nil {
 		http.Error(w, "Erreur lors du chargement de la page", http.StatusInternalServerError)
 		return
@@ -162,6 +162,7 @@ func main() {
 	http.HandleFunc("/login", LoginHandler)
 	http.HandleFunc("/forum", ForumHandler)
 	http.HandleFunc("/home", HomeHandler)
+	http.HandleFunc("/reseau", ReseauHandler)
 
 	fmt.Println("Serveur démarré sur http://localhost:8080")
 	http.ListenAndServe(":8080", nil)

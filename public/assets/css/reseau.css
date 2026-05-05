@@ -1,0 +1,80 @@
+@font-face {
+    font-family: 'ChooseSpaces';
+    src: url('/assets/fonts/CHOOSE-SPACES-DEMO-BF69e5f9adee9d9.otf') format('opentype'),
+        url('/assets/fonts/CHOOSE-SPACES-DEMO-BF69e5f9ae9641c.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #10121A;
+    color: #fff;
+    font-family: 'ChooseSpaces', sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 40px;
+    background-color: #10121A;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-brand img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.header-title {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-name {
+    font-size: 22px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.brand-underline {
+    width: 40px;
+    height: 3px;
+    background-color: #5380FF;
+    border-radius: 2px;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-login,
+.btn-signup {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    color: #fff;
+    font-family: 'ChooseSpaces', sans-serif;
+}
+
+.btn-login {
+    background-color: #1E2436;
+}
+
+.btn-signup {
+    background-color: #5380FF;
+}

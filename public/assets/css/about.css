@@ -104,16 +104,6 @@
 }
 
 
-.footer-team {
-	text-decoration: none;
-	color: inherit;
-}
-
-.footer-team:hover {
-	color: #fff;
-}
-
-
 @media (max-width: 768px) {
 	.about-hero {
 		padding: 50px 24px 32px;
