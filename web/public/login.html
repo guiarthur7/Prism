@@ -52,7 +52,9 @@
 
 				<p class="auth-heading">Connexion</p>
 
-				<form action="/login" method="POST" class="auth-form">
+				<div id="error-msg" style="display:none;padding:10px 14px;border-radius:10px;background:#2a0d0d;border:1px solid #4d1a1a;color:#f87171;font-family:'Inter',sans-serif;font-size:13px;margin-bottom:12px;"></div>
+
+				<form id="login-form" class="auth-form">
 					<input type="text" name="username" placeholder="Nom d'utilisateur" class="form-input">
 					<input type="text" name="email" placeholder="Email" class="form-input">
 					<input type="password" name="password" placeholder="Mot de passe" class="form-input">
@@ -66,7 +68,35 @@
 		</section>
 	</main>
 
-	{{template "footer" .}}
+	<footer>
+		<a href="/cgu.html" class="footer-cgu">Conditions generales d<span class="apo">'</span>utilisation</a>
+		<span>Made with <span class="heart">♥</span> by <a href="/about.html" class="footer-team"><span
+					class="name">Prism<span class="dot">.</span></span> team<span class="dot">.</span></a></span>
+	</footer>
+
+	<script src="/assets/js/config.js"></script>
+	<script>
+		document.getElementById('login-form').addEventListener('submit', function (e) {
+			e.preventDefault();
+			const errorEl = document.getElementById('error-msg');
+			errorEl.style.display = 'none';
+
+			fetch(API_URL + '/login', {
+				method: 'POST',
+				body: new FormData(e.target),
+				credentials: 'include'
+			}).then(function (r) {
+				if (r.ok) {
+					window.location.href = '/forum.html';
+				} else {
+					r.text().then(function (msg) {
+						errorEl.textContent = msg;
+						errorEl.style.display = 'block';
+					});
+				}
+			});
+		});
+	</script>
 
 </body>
 

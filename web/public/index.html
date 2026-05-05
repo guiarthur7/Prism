@@ -56,15 +56,15 @@
 					</div>
 					<div class="card-stats">
 						<div class="stat">
-							<span class="stat-value">{{.NbUser}}</span>
+							<span class="stat-value" id="nb-user">-</span>
 							<span class="stat-label">Membres</span>
 						</div>
 						<div class="stat">
-							<span class="stat-value">{{.NbPost}}</span>
+							<span class="stat-value" id="nb-post">-</span>
 							<span class="stat-label">Posts</span>
 						</div>
 						<div class="stat">
-							<span class="stat-value">{{.NbLike}}</span>
+							<span class="stat-value" id="nb-like">-</span>
 							<span class="stat-label">Likes</span>
 						</div>
 					</div>
@@ -99,7 +99,22 @@
 		</div>
 	</section>
 
-	{{template "footer" .}}
+	<footer>
+		<a href="/cgu.html" class="footer-cgu">Conditions generales d<span class="apo">'</span>utilisation</a>
+		<span>Made with <span class="heart">♥</span> by <a href="/about.html" class="footer-team"><span
+					class="name">Prism<span class="dot">.</span></span> team<span class="dot">.</span></a></span>
+	</footer>
+
+	<script src="/assets/js/config.js"></script>
+	<script>
+		fetch(API_URL + '/api/stats')
+			.then(r => r.json())
+			.then(data => {
+				document.getElementById('nb-user').textContent = data.nbUser;
+				document.getElementById('nb-post').textContent = data.nbPost;
+				document.getElementById('nb-like').textContent = data.nbLike;
+			});
+	</script>
 
 </body>
 
