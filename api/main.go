@@ -137,15 +137,14 @@ func main() {
 	godotenv.Load("../.env")
 	InitDB()
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/register", RegisterHandler)
-	mux.HandleFunc("/login", LoginHandler)
-	mux.HandleFunc("/home", HomeHandler)
-	mux.HandleFunc("/forgot-password", ForgotPasswordHandler)
-	mux.HandleFunc("/reset-password", ResetPasswordHandler)
-	mux.HandleFunc("/api/stats", statsHandler)
-	mux.HandleFunc("/api/config", configHandler)
+	http.HandleFunc("/register", RegisterHandler)
+	http.HandleFunc("/login", LoginHandler)
+	http.HandleFunc("/home", HomeHandler)
+	http.HandleFunc("/forgot-password", ForgotPasswordHandler)
+	http.HandleFunc("/reset-password", ResetPasswordHandler)
+	http.HandleFunc("/api/stats", statsHandler)
+	http.HandleFunc("/api/config", configHandler)
 
 	fmt.Println("API démarrée sur http://localhost:8081")
-	log.Fatal(http.ListenAndServe(":8081", cors(mux)))
+	log.Fatal(http.ListenAndServe(":8081", cors(http.DefaultServeMux)))
 }
