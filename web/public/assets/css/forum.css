@@ -39,8 +39,6 @@
 	text-decoration: none;
 }
 
-/* FORUM LAYOUT */
-
 .forum-container {
 	max-width: 1100px;
 	width: 100%;
@@ -63,8 +61,6 @@
 	font-family: 'Inter', sans-serif;
 	margin-bottom: 28px;
 }
-
-/* TOOLBAR */
 
 .forum-toolbar {
 	display: flex;
@@ -146,8 +142,6 @@
 	text-decoration: none;
 }
 
-/* POST CARDS */
-
 .post-list {
 	display: flex;
 	flex-direction: column;
@@ -179,8 +173,8 @@
 
 .post-title {
 	font-size: 16px;
-	font-family: 'ChooseSpaces', sans-serif;
-	font-weight: normal;
+	font-family: sans-serif;
+	font-weight: 750;
 	color: #f0f0f0;
 }
 
@@ -218,7 +212,6 @@
 	color: #8491AF;
 }
 
-/* RESPONSIVE */
 
 @media (max-width: 768px) {
 	.header-nav {
