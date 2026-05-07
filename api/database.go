@@ -6,6 +6,10 @@ import (
 	"strings"
 )
 
+var DB *sql.DB
+var sessions = make(map[string]string)
+var sessionUsers = make(map[string]string)
+
 func InitDB() {
 	var err error
 	DB, err = sql.Open("sqlite", "../database.db")

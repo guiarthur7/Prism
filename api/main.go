@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"fmt"
 	"log"
 	"net/http"
@@ -10,10 +9,6 @@ import (
 	_ "github.com/glebarez/go-sqlite"
 	"github.com/joho/godotenv"
 )
-
-var DB *sql.DB
-var sessions = make(map[string]string)
-var sessionUsers = make(map[string]string)
 
 func cors(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
