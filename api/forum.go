@@ -70,7 +70,13 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func getAllPostHandler(w http.ResponseWriter, r *http.Request) {
-	rows, err := DB.Query("SELECT id, titre, contenu, auteurId, datePublication FROM Post")
+	query := `
+		SELECT p.titre, p.contenu, u.username, p.datePublication 
+		FROM Post p 
+		JOIN Users u ON p.auteurId = u.id 
+		ORDER BY p.datePublication DESC`
+
+	rows, err := DB.Query(query)
 	if err != nil {
 		fmt.Println("Erreur Query:", err)
 		http.Error(w, "Erreur serveur", http.StatusInternalServerError)
@@ -81,9 +87,8 @@ func getAllPostHandler(w http.ResponseWriter, r *http.Request) {
 	posts := []postCard{}
 	for rows.Next() {
 		var p postCard
-		var id int
 
-		if err := rows.Scan(&id, &p.Titre, &p.Contenu, &p.Username, &p.Date); err != nil {
+		if err := rows.Scan(&p.Titre, &p.Contenu, &p.Username, &p.Date); err != nil {
 			fmt.Println("Erreur Scan:", err)
 			continue
 		}
