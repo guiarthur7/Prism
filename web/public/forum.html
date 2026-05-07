@@ -33,6 +33,8 @@
 
 		<div class="header-buttons">
 			<a href="#" class="btn-account">Mon compte</a>
+			<button id="logout-btn" class="btn-logout"
+				style="display: none; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; margin-left: 10px; transition: all 0.3s ease;">Déconnexion</button>
 		</div>
 	</header>
 
@@ -52,7 +54,7 @@
 					<button class="filter-btn">Populaires</button>
 					<button class="filter-btn">Commentés</button>
 				</div>
-				<a href="#" class="btn-new-post">+ Nouveau post</a>
+				<a href="#" class="btn-new-post">Nouveau post</a>
 			</div>
 
 			<div class="post-list">
@@ -138,6 +140,62 @@
 		<span>Made with <span class="heart">♥</span> by <a href="/about.html" class="footer-team"><span
 					class="name">Prism<span class="dot">.</span></span> team<span class="dot">.</span></a></span>
 	</footer>
+
+	<script src="/assets/js/config.js"></script>
+	<script>
+		async function checkAuth() {
+			try {
+				const response = await fetch(API_URL + '/home', {
+					method: 'GET',
+					credentials: 'include'
+				});
+
+				if (response.ok) {
+					const userData = await response.json();
+					updateUI(true, userData.username);
+				} else {
+					updateUI(false);
+				}
+			} catch (error) {
+				console.error("Erreur auth:", error);
+				updateUI(false);
+			}
+		}
+
+		function updateUI(isLoggedIn, username = "") {
+			const accountBtn = document.querySelector('.btn-account');
+			const logoutBtn = document.getElementById('logout-btn');
+
+			if (isLoggedIn) {
+				accountBtn.textContent = username;
+				accountBtn.href = "#";
+				logoutBtn.style.display = "block";
+			} else {
+				accountBtn.textContent = "Se connecter";
+				accountBtn.href = "/login.html";
+				logoutBtn.style.display = "none";
+			}
+		}
+
+		async function handleLogout() {
+			try {
+				const response = await fetch(API_URL + '/logout', {
+					method: 'POST',
+					credentials: 'include'
+				});
+				if (response.ok) {
+					window.location.href = "/index.html";
+				} else {
+					window.location.href = "/index.html";
+				}
+			} catch (error) {
+				window.location.href = "/index.html";
+			}
+		}
+
+		document.getElementById('logout-btn').addEventListener('click', handleLogout);
+		document.addEventListener('DOMContentLoaded', checkAuth);
+	</script>
 
 </body>
 
