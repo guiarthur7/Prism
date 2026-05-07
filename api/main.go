@@ -23,6 +23,11 @@ type statsData struct {
 	NbLike int `json:"nbLike"`
 }
 
+type statsDataProfil struct {
+	Username string `json:"username"`
+	Email    string `json:"email"`
+}
+
 func cors(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := os.Getenv("BASE_URL")
@@ -133,16 +138,44 @@ func InitDB() {
 	}
 }
 
+func statsProfilHandler(w http.ResponseWriter, r *http.Request) {
+	var data statsDataProfil
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		http.Error(w, "Non authentifié", http.StatusUnauthorized)
+		return
+	}
+
+	sessionID := cookie.Value
+	username, exists := sessionUsers[sessionID]
+	if !exists {
+		http.Error(w, "Session invalide", http.StatusUnauthorized)
+		return
+	}
+
+	err = DB.QueryRow("SELECT email FROM Users WHERE username = ?", username).Scan(&data.Email)
+	if err != nil {
+		http.Error(w, "Session invalide", http.StatusUnauthorized)
+		return
+	}
+	data.Username = username
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(data)
+}
+
 func main() {
 	godotenv.Load("../.env")
 	InitDB()
 
 	http.HandleFunc("/register", RegisterHandler)
 	http.HandleFunc("/login", LoginHandler)
+	http.HandleFunc("/logout", LogoutHandler)
 	http.HandleFunc("/home", HomeHandler)
 	http.HandleFunc("/forgot-password", ForgotPasswordHandler)
 	http.HandleFunc("/reset-password", ResetPasswordHandler)
 	http.HandleFunc("/api/stats", statsHandler)
+	http.HandleFunc("/api/profil", statsProfilHandler)
 	http.HandleFunc("/api/config", configHandler)
 
 	fmt.Println("API démarrée sur http://localhost:8081")
