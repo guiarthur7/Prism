@@ -25,6 +25,15 @@ const (
 	tokenExpiry = time.Hour
 )
 
+func configHandler(w http.ResponseWriter, r *http.Request) {
+	siteKey := os.Getenv("HCAPTCHA_SITE_KEY")
+	if siteKey == "" {
+		siteKey = "10000000-ffff-ffff-ffff-000000000001"
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"hcaptchaSiteKey": siteKey})
+}
+
 func webURL(path string) string {
 	base := os.Getenv("BASE_URL")
 	if base == "" {
