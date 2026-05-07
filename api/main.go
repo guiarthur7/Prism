@@ -38,6 +38,8 @@ func main() {
 	http.HandleFunc("/home", HomeHandler)
 	http.HandleFunc("/forgot-password", ForgotPasswordHandler)
 	http.HandleFunc("/reset-password", ResetPasswordHandler)
+	http.HandleFunc("/create-post", CreatePostHandler)
+	http.HandleFunc("/get-posts", getAllPostHandler)
 	http.HandleFunc("/api/delete-profil", DeleteProfilHandler)
 	http.HandleFunc("/api/update-profil", UpdateProfilHandler)
 	http.HandleFunc("/api/upload-avatar", UploadAvatarHandler)

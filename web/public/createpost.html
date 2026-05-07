@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum — Prism.</title>
+    <link rel="icon" href="/assets/images/prism.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/forum.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-brand">
+            <a href="/index.html">
+                <img src="/assets/images/PrismLogo.png" alt="Prism logo">
+            </a>
+            <div class="header-title">
+                <a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
+                <div class="brand-underline"></div>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <a href="/forum.html" class="nav-link">Forum</a>
+            <a href="/reseau.html" class="nav-link">Réseau</a>
+        </nav>
+
+        <div class="header-buttons">
+            <a href="/profil.html" class="btn-account-active" id="account-btn">Mon compte</a>
+        </div>
+    </header>
+
+    <form id="post-form" method="POST">
+        <input type="text" name="title">
+        <input type="text" name="content">
+
+        <div id="error-msg" style="color: red; display: none;"></div>
+
+        <button type="submit" class="create">Créer le post</button>
+    </form>
+
+</body>
+
+<script src="/assets/js/config.js"></script>
+
+<script>
+    document.getElementById('post-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const errorEl = document.getElementById('error-msg');
+        errorEl.style.display = 'none';
+
+        fetch(API_URL + '/create-post', {
+            method: 'POST',
+            body: new FormData(e.target),
+            credentials: 'include'
+        }).then(function (r) {
+            if (r.ok) {
+                window.location.href = '/forum.html';
+            } else {
+                r.text().then(function (msg) {
+                    errorEl.textContent = msg;
+                    errorEl.style.display = 'block';
+                });
+            }
+        });
+    });
+</script>
+
+</html>

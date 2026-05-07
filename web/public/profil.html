@@ -37,7 +37,6 @@
 		</div>
 	</header>
 
-	<!-- Profile hero -->
 	<div class="profil-hero">
 		<div class="profil-avatar">
 			<img src="" alt="" id="avatar-img"
@@ -69,7 +68,6 @@
 			<h2 class="settings-title">Paramètres du compte</h2>
 
 			<div class="settings-layout">
-				<!-- Avatar upload -->
 				<div class="avatar-upload-box" id="avatar-upload-box">
 					<img id="upload-preview" src="" alt=""
 						style="display:none; width:80px; height:80px; border-radius:8px; object-fit:cover;">
@@ -81,7 +79,6 @@
 					<input type="file" accept="image/png,image/jpeg" id="avatar-input" style="display:none">
 				</div>
 
-				<!-- Fields -->
 				<div class="settings-fields">
 
 					<div class="field-row">
@@ -103,8 +100,8 @@
 					<div class="field-row">
 						<div class="field-group">
 							<label class="field-label">Mot de passe</label>
-							<input type="password" class="field-input" id="input-password"
-								placeholder="••••••••••" readonly>
+							<input type="password" class="field-input" id="input-password" placeholder="••••••••••"
+								readonly>
 						</div>
 						<button class="btn-modifier" id="btn-password">Modifier</button>
 					</div>
@@ -118,7 +115,6 @@
 				</div>
 			</div>
 
-			<!-- Danger zone -->
 			<div class="danger-zone">
 				<span class="danger-label">Zone dangereuse</span>
 				<button class="btn-delete" id="btn-delete">Supprimer mon compte</button>
@@ -126,7 +122,6 @@
 		</div>
 	</main>
 
-	<!-- Delete confirmation modal -->
 	<div class="modal-overlay" id="delete-modal">
 		<div class="modal-box">
 			<h3 class="modal-title">Supprimer mon compte</h3>
@@ -137,8 +132,8 @@
 			<p class="modal-confirm-hint">
 				Tape ton pseudo <strong id="modal-username-hint">...</strong> pour confirmer :
 			</p>
-			<input type="text" class="field-input" id="delete-confirm-input"
-				placeholder="Ton pseudo..." autocomplete="off">
+			<input type="text" class="field-input" id="delete-confirm-input" placeholder="Ton pseudo..."
+				autocomplete="off">
 			<div class="modal-error" id="delete-modal-error"></div>
 			<div class="modal-actions">
 				<button class="btn-modal-cancel" id="btn-cancel-delete">Annuler</button>
@@ -158,7 +153,6 @@
 		let currentUsername = '';
 		let originalEmail = '';
 
-		// ── Load profile ──────────────────────────────────────
 		async function loadProfil() {
 			try {
 				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
@@ -194,7 +188,6 @@
 			}
 		}
 
-		// ── Avatar helpers ────────────────────────────────────
 		function setAvatarImg(src, isPreview) {
 			const img = document.getElementById('avatar-img');
 			const initials = document.getElementById('avatar-initials');
@@ -209,7 +202,6 @@
 			}
 		}
 
-		// ── Avatar upload ─────────────────────────────────────
 		document.getElementById('avatar-upload-box').addEventListener('click', function () {
 			document.getElementById('avatar-input').click();
 		});
@@ -242,7 +234,6 @@
 			}
 		});
 
-		// ── Edit toggle (pseudo / email) ──────────────────────
 		function toggleEdit(inputId, btnId) {
 			const input = document.getElementById(inputId);
 			const btn = document.getElementById(btnId);
@@ -271,7 +262,6 @@
 			window.location.href = '/forgot-password.html';
 		});
 
-		// ── Save pseudo / email ───────────────────────────────
 		document.getElementById('btn-save').addEventListener('click', async function () {
 			const pseudo = document.getElementById('input-pseudo').value.trim();
 			const email = document.getElementById('input-email').value.trim();
@@ -325,7 +315,6 @@
 			}
 		});
 
-		// ── Feedback message ──────────────────────────────────
 		function showMsg(text, type) {
 			const el = document.getElementById('save-msg');
 			el.textContent = text;
@@ -343,7 +332,6 @@
 			el._timeout = setTimeout(function () { el.style.display = 'none'; }, 4000);
 		}
 
-		// ── Delete modal ──────────────────────────────────────
 		document.getElementById('btn-delete').addEventListener('click', function () {
 			document.getElementById('delete-confirm-input').value = '';
 			document.getElementById('btn-confirm-delete').disabled = true;
