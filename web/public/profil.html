@@ -37,7 +37,6 @@
 		</div>
 	</header>
 
-	<!-- Profile hero -->
 	<div class="profil-hero">
 		<div class="profil-avatar">
 			<span id="avatar-initials">--</span>
@@ -64,10 +63,9 @@
 
 	<main>
 		<div class="profil-settings-wrap">
-			<h2 class="settings-title">Parametres du compte</h2>
+			<h2 class="settings-title">Paramètres du compte</h2>
 
 			<div class="settings-layout">
-				<!-- Avatar upload -->
 				<div class="avatar-upload-box" id="avatar-upload-box">
 					<span class="upload-type">PNG</span>
 					<span class="upload-label">Upload</span>
@@ -75,9 +73,7 @@
 					<input type="file" accept="image/png,image/jpeg" id="avatar-input" style="display:none">
 				</div>
 
-				<!-- Fields -->
 				<div class="settings-fields">
-
 					<div class="field-row">
 						<div class="field-group">
 							<label class="field-label">Pseudo</label>
@@ -97,8 +93,8 @@
 					<div class="field-row">
 						<div class="field-group">
 							<label class="field-label">Mot de passe</label>
-							<input type="password" class="field-input" id="input-password"
-								placeholder="••••••••••" readonly>
+							<input type="password" class="field-input" id="input-password" placeholder="••••••••••"
+								readonly>
 						</div>
 						<button class="btn-modifier" id="btn-password">Modifier</button>
 					</div>
@@ -108,11 +104,9 @@
 					</div>
 
 					<button class="btn-save" id="btn-save">Enregistrer les modifications</button>
-
 				</div>
 			</div>
 
-			<!-- Danger zone -->
 			<div class="danger-zone">
 				<span class="danger-label">Zone dangereuse</span>
 				<button class="btn-delete" id="btn-delete">Supprimer mon compte</button>
@@ -121,16 +115,11 @@
 	</main>
 
 	<footer>
-		<a href="/cgu.html" class="footer-cgu">Conditions generales d<span class="apo">'</span>utilisation</a>
+		<a href="/cgu.html" class="footer-cgu">Conditions générales d<span class="apo">'</span>utilisation</a>
 	</footer>
 
 	<script src="/assets/js/config.js"></script>
 	<script>
-		function formatNum(n) {
-			if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
-			return String(n);
-		}
-
 		async function loadProfil() {
 			try {
 				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
@@ -148,54 +137,46 @@
 				document.getElementById('input-pseudo').value = data.username;
 				document.getElementById('input-email').value = data.email;
 
-				document.getElementById('stat-posts').textContent = formatNum(data.nbPost || 0);
-				document.getElementById('stat-comments').textContent = formatNum(data.nbComment || 0);
-				document.getElementById('stat-likes').textContent = formatNum(data.nbLike || 0);
+				document.getElementById('stat-posts').textContent = data.nbPost || 0;
+				document.getElementById('stat-comments').textContent = data.nbComment || 0;
+				document.getElementById('stat-likes').textContent = data.nbLike || 0;
 
 			} catch (e) {
 				window.location.href = '/login.html';
 			}
 		}
 
-		function toggleEdit(inputId, btnId) {
-			const input = document.getElementById(inputId);
-			const btn = document.getElementById(btnId);
-			if (input.readOnly) {
-				input.readOnly = false;
-				input.focus();
-				btn.textContent = 'Annuler';
-				btn.classList.add('is-cancel');
-			} else {
-				input.readOnly = true;
-				btn.textContent = 'Modifier';
-				btn.classList.remove('is-cancel');
+		async function deleteAccount() {
+			const confirmation = confirm("Es-tu sûr de vouloir supprimer ton compte ? Cette action est irréversible.");
+			if (!confirmation) return;
+
+			try {
+				const res = await fetch(API_URL + '/api/delete-profil', {
+					method: 'DELETE',
+					credentials: 'include'
+				});
+
+				if (res.ok) {
+					alert("Ton compte a été supprimé.");
+					window.location.href = '/index.html';
+				} else {
+					const err = await res.text();
+					alert("Erreur : " + err);
+				}
+			} catch (error) {
+				console.error("Erreur suppression:", error);
+				alert("Impossible de contacter le serveur.");
 			}
 		}
-
-		document.getElementById('btn-pseudo').addEventListener('click', function () {
-			toggleEdit('input-pseudo', 'btn-pseudo');
-		});
-
-		document.getElementById('btn-email').addEventListener('click', function () {
-			toggleEdit('input-email', 'btn-email');
-		});
 
 		document.getElementById('btn-password').addEventListener('click', function () {
 			window.location.href = '/forgot-password.html';
 		});
 
+		document.getElementById('btn-delete').addEventListener('click', deleteAccount);
+
 		document.getElementById('avatar-upload-box').addEventListener('click', function () {
 			document.getElementById('avatar-input').click();
-		});
-
-		document.getElementById('btn-save').addEventListener('click', function () {
-			const msgEl = document.getElementById('save-msg');
-			msgEl.textContent = 'Modifications enregistrées.';
-			msgEl.style.display = 'block';
-			msgEl.style.background = '#0d2a1a';
-			msgEl.style.border = '1px solid #166534';
-			msgEl.style.color = '#4ade80';
-			setTimeout(function () { msgEl.style.display = 'none'; }, 3000);
 		});
 
 		document.addEventListener('DOMContentLoaded', loadProfil);
