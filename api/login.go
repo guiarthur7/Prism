@@ -13,14 +13,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	username := r.FormValue("username")
+	identifier := r.FormValue("identifier")
 	password := r.FormValue("password")
 
-	var dbPassword string
-	err := DB.QueryRow(`SELECT password FROM users WHERE username = ?`, username).Scan(&dbPassword)
+	var dbPassword, username string
+	err := DB.QueryRow(`SELECT password, username FROM Users WHERE username = ?`, identifier).Scan(&dbPassword, &username)
 	if err != nil {
-		http.Error(w, "Identifiants incorrects", http.StatusUnauthorized)
-		return
+		err = DB.QueryRow(`SELECT password, username FROM Users WHERE email = ?`, identifier).Scan(&dbPassword, &username)
+		if err != nil {
+			http.Error(w, "Identifiants incorrects", http.StatusUnauthorized)
+			return
+		}
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(dbPassword), []byte(password))
@@ -37,7 +40,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Name:     "session_id",
 		Value:    sessionID,
 		Path:     "/",
-		MaxAge:   3600 * 24,
+		MaxAge:   3600 * 3,
 		HttpOnly: true,
 	})
 

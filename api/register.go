@@ -64,7 +64,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Name:     "session_id",
 		Value:    sessionID,
 		Path:     "/",
-		MaxAge:   3600 * 24,
+		MaxAge:   3600 * 3,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 	})
