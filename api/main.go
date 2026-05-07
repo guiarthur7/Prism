@@ -41,6 +41,7 @@ func main() {
 	http.HandleFunc("/api/delete-profil", DeleteProfilHandler)
 	http.HandleFunc("/api/update-profil", UpdateProfilHandler)
 	http.HandleFunc("/api/upload-avatar", UploadAvatarHandler)
+	http.HandleFunc("/api/reseau", ReseauHandler)
 	http.HandleFunc("/api/stats", statsHandler)
 	http.HandleFunc("/api/profil", statsProfilHandler)
 	http.HandleFunc("/api/config", configHandler)
