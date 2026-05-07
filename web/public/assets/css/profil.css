@@ -188,10 +188,11 @@
 	padding: 12px 20px;
 	color: #5380FF;
 	font-size: 13px;
-	font-family: 'ChooseSpaces', sans-serif;
+	font-family: sans-serif;
 	cursor: pointer;
 	white-space: nowrap;
 	flex-shrink: 0;
+	font-weight: 750;
 	transition: background 0.15s;
 }
 
@@ -210,7 +211,8 @@
 	padding: 14px 28px;
 	color: #fff;
 	font-size: 14px;
-	font-family: 'ChooseSpaces', sans-serif;
+	font-family: sans-serif;
+	font-weight: 750;
 	cursor: pointer;
 	align-self: flex-start;
 	transition: background 0.15s;
@@ -243,8 +245,9 @@
 	padding: 10px 20px;
 	color: #ef4444;
 	font-size: 13px;
-	font-family: 'ChooseSpaces', sans-serif;
+	font-family: sans-serif;
 	cursor: pointer;
+	font-weight: 750;
 	transition: background 0.15s;
 }
 
