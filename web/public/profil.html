@@ -1,13 +1,205 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Mon profil — Prism.</title>
+	<link rel="icon" href="/assets/images/prism.ico" type="image/x-icon">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/assets/css/style.css">
+	<link rel="stylesheet" href="/assets/css/forum.css">
+	<link rel="stylesheet" href="/assets/css/profil.css">
 </head>
 
 <body>
+
+	<header>
+		<div class="header-brand">
+			<a href="/index.html">
+				<img src="/assets/images/PrismLogo.png" alt="Prism logo">
+			</a>
+			<div class="header-title">
+				<a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
+				<div class="brand-underline"></div>
+			</div>
+		</div>
+
+		<nav class="header-nav">
+			<a href="/forum.html" class="nav-link">Forum</a>
+			<a href="#" class="nav-link">Réseau</a>
+		</nav>
+
+		<div class="header-buttons">
+			<a href="/profil.html" class="btn-account-active" id="account-btn">Mon compte</a>
+		</div>
+	</header>
+
+	<!-- Profile hero -->
+	<div class="profil-hero">
+		<div class="profil-avatar">
+			<span id="avatar-initials">--</span>
+		</div>
+		<div class="profil-info">
+			<h1 class="profil-name" id="profil-username">...</h1>
+			<p class="profil-since">Membre Prism</p>
+		</div>
+		<div class="profil-stats">
+			<div class="profil-stat-box">
+				<span class="stat-num" id="stat-posts">0</span>
+				<span class="stat-lbl">Posts</span>
+			</div>
+			<div class="profil-stat-box">
+				<span class="stat-num" id="stat-comments">0</span>
+				<span class="stat-lbl">Commentaires</span>
+			</div>
+			<div class="profil-stat-box">
+				<span class="stat-num" id="stat-likes">0</span>
+				<span class="stat-lbl">Likes</span>
+			</div>
+		</div>
+	</div>
+
+	<main>
+		<div class="profil-settings-wrap">
+			<h2 class="settings-title">Parametres du compte</h2>
+
+			<div class="settings-layout">
+				<!-- Avatar upload -->
+				<div class="avatar-upload-box" id="avatar-upload-box">
+					<span class="upload-type">PNG</span>
+					<span class="upload-label">Upload</span>
+					<span class="upload-hint">PNG / JPG</span>
+					<input type="file" accept="image/png,image/jpeg" id="avatar-input" style="display:none">
+				</div>
+
+				<!-- Fields -->
+				<div class="settings-fields">
+
+					<div class="field-row">
+						<div class="field-group">
+							<label class="field-label">Pseudo</label>
+							<input type="text" class="field-input" id="input-pseudo" readonly>
+						</div>
+						<button class="btn-modifier" id="btn-pseudo">Modifier</button>
+					</div>
+
+					<div class="field-row">
+						<div class="field-group">
+							<label class="field-label">Adresse e-mail</label>
+							<input type="email" class="field-input" id="input-email" readonly>
+						</div>
+						<button class="btn-modifier" id="btn-email">Modifier</button>
+					</div>
+
+					<div class="field-row">
+						<div class="field-group">
+							<label class="field-label">Mot de passe</label>
+							<input type="password" class="field-input" id="input-password"
+								placeholder="••••••••••" readonly>
+						</div>
+						<button class="btn-modifier" id="btn-password">Modifier</button>
+					</div>
+
+					<div id="save-msg"
+						style="display:none; padding:10px 14px; border-radius:8px; font-size:13px; font-family:'Inter',sans-serif;">
+					</div>
+
+					<button class="btn-save" id="btn-save">Enregistrer les modifications</button>
+
+				</div>
+			</div>
+
+			<!-- Danger zone -->
+			<div class="danger-zone">
+				<span class="danger-label">Zone dangereuse</span>
+				<button class="btn-delete" id="btn-delete">Supprimer mon compte</button>
+			</div>
+		</div>
+	</main>
+
+	<footer>
+		<a href="/cgu.html" class="footer-cgu">Conditions generales d<span class="apo">'</span>utilisation</a>
+	</footer>
+
+	<script src="/assets/js/config.js"></script>
+	<script>
+		function formatNum(n) {
+			if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
+			return String(n);
+		}
+
+		async function loadProfil() {
+			try {
+				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
+				if (!res.ok) {
+					window.location.href = '/login.html';
+					return;
+				}
+				const data = await res.json();
+
+				document.getElementById('profil-username').textContent = data.username;
+				document.getElementById('account-btn').textContent = data.username;
+				document.getElementById('avatar-initials').textContent =
+					data.username.substring(0, 2).toUpperCase();
+
+				document.getElementById('input-pseudo').value = data.username;
+				document.getElementById('input-email').value = data.email;
+
+				document.getElementById('stat-posts').textContent = formatNum(data.nbPost || 0);
+				document.getElementById('stat-comments').textContent = formatNum(data.nbComment || 0);
+				document.getElementById('stat-likes').textContent = formatNum(data.nbLike || 0);
+
+			} catch (e) {
+				window.location.href = '/login.html';
+			}
+		}
+
+		function toggleEdit(inputId, btnId) {
+			const input = document.getElementById(inputId);
+			const btn = document.getElementById(btnId);
+			if (input.readOnly) {
+				input.readOnly = false;
+				input.focus();
+				btn.textContent = 'Annuler';
+				btn.classList.add('is-cancel');
+			} else {
+				input.readOnly = true;
+				btn.textContent = 'Modifier';
+				btn.classList.remove('is-cancel');
+			}
+		}
+
+		document.getElementById('btn-pseudo').addEventListener('click', function () {
+			toggleEdit('input-pseudo', 'btn-pseudo');
+		});
+
+		document.getElementById('btn-email').addEventListener('click', function () {
+			toggleEdit('input-email', 'btn-email');
+		});
+
+		document.getElementById('btn-password').addEventListener('click', function () {
+			window.location.href = '/forgot-password.html';
+		});
+
+		document.getElementById('avatar-upload-box').addEventListener('click', function () {
+			document.getElementById('avatar-input').click();
+		});
+
+		document.getElementById('btn-save').addEventListener('click', function () {
+			const msgEl = document.getElementById('save-msg');
+			msgEl.textContent = 'Modifications enregistrées.';
+			msgEl.style.display = 'block';
+			msgEl.style.background = '#0d2a1a';
+			msgEl.style.border = '1px solid #166534';
+			msgEl.style.color = '#4ade80';
+			setTimeout(function () { msgEl.style.display = 'none'; }, 3000);
+		});
+
+		document.addEventListener('DOMContentLoaded', loadProfil);
+	</script>
 
 </body>
 
