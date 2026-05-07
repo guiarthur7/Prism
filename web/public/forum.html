@@ -32,7 +32,13 @@
 		</nav>
 
 		<div class="header-buttons">
-			<a href="profil.html" class="btn-account">Mon compte</a>
+			<a href="/profil.html" class="btn-account" id="account-btn">
+					<div class="account-avatar" id="account-avatar">
+						<img src="" alt="" id="account-avatar-img" style="display:none;">
+						<span id="account-avatar-initials"></span>
+					</div>
+					<span id="account-username">Mon compte</span>
+				</a>
 			<button id="logout-btn" class="btn-logout"
 				style="display: none; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; margin-left: 10px; transition: all 0.3s ease;">Déconnexion</button>
 		</div>
@@ -145,32 +151,41 @@
 	<script>
 		async function checkAuth() {
 			try {
-				const response = await fetch(API_URL + '/home', {
-					method: 'GET',
+				const response = await fetch(API_URL + '/api/profil', {
 					credentials: 'include'
 				});
 
 				if (response.ok) {
-					const userData = await response.json();
-					updateUI(true, userData.username);
+					const data = await response.json();
+					updateUI(true, data.username, data.pdp);
 				} else {
 					updateUI(false);
 				}
 			} catch (error) {
-				console.error("Erreur auth:", error);
 				updateUI(false);
 			}
 		}
 
-		function updateUI(isLoggedIn, username = "") {
-			const accountBtn = document.querySelector('.btn-account');
+		function updateUI(isLoggedIn, username = "", pdp = "") {
+			const accountBtn = document.getElementById('account-btn');
 			const logoutBtn = document.getElementById('logout-btn');
 
 			if (isLoggedIn) {
+				document.getElementById('account-username').textContent = username;
+				const initials = document.getElementById('account-avatar-initials');
+				const img = document.getElementById('account-avatar-img');
+				if (pdp) {
+					img.src = pdp;
+					img.style.display = 'block';
+					initials.style.display = 'none';
+				} else {
+					initials.textContent = username.substring(0, 2).toUpperCase();
+				}
 				logoutBtn.style.display = "block";
 			} else {
-				accountBtn.textContent = "Se connecter";
+				document.getElementById('account-username').textContent = "Se connecter";
 				accountBtn.href = "/login.html";
+				document.getElementById('account-avatar').style.display = 'none';
 				logoutBtn.style.display = "none";
 			}
 		}

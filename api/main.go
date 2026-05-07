@@ -39,6 +39,8 @@ func main() {
 	http.HandleFunc("/forgot-password", ForgotPasswordHandler)
 	http.HandleFunc("/reset-password", ResetPasswordHandler)
 	http.HandleFunc("/api/delete-profil", DeleteProfilHandler)
+	http.HandleFunc("/api/update-profil", UpdateProfilHandler)
+	http.HandleFunc("/api/upload-avatar", UploadAvatarHandler)
 	http.HandleFunc("/api/stats", statsHandler)
 	http.HandleFunc("/api/profil", statsProfilHandler)
 	http.HandleFunc("/api/config", configHandler)

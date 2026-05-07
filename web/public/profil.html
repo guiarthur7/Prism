@@ -37,8 +37,11 @@
 		</div>
 	</header>
 
+	<!-- Profile hero -->
 	<div class="profil-hero">
 		<div class="profil-avatar">
+			<img src="" alt="" id="avatar-img"
+				style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover;">
 			<span id="avatar-initials">--</span>
 		</div>
 		<div class="profil-info">
@@ -66,14 +69,21 @@
 			<h2 class="settings-title">Paramètres du compte</h2>
 
 			<div class="settings-layout">
+				<!-- Avatar upload -->
 				<div class="avatar-upload-box" id="avatar-upload-box">
-					<span class="upload-type">PNG</span>
-					<span class="upload-label">Upload</span>
-					<span class="upload-hint">PNG / JPG</span>
+					<img id="upload-preview" src="" alt=""
+						style="display:none; width:80px; height:80px; border-radius:8px; object-fit:cover;">
+					<div id="upload-placeholder">
+						<span class="upload-type">PNG</span>
+						<span class="upload-label">Upload</span>
+						<span class="upload-hint">PNG / JPG</span>
+					</div>
 					<input type="file" accept="image/png,image/jpeg" id="avatar-input" style="display:none">
 				</div>
 
+				<!-- Fields -->
 				<div class="settings-fields">
+
 					<div class="field-row">
 						<div class="field-group">
 							<label class="field-label">Pseudo</label>
@@ -93,8 +103,8 @@
 					<div class="field-row">
 						<div class="field-group">
 							<label class="field-label">Mot de passe</label>
-							<input type="password" class="field-input" id="input-password" placeholder="••••••••••"
-								readonly>
+							<input type="password" class="field-input" id="input-password"
+								placeholder="••••••••••" readonly>
 						</div>
 						<button class="btn-modifier" id="btn-password">Modifier</button>
 					</div>
@@ -104,9 +114,11 @@
 					</div>
 
 					<button class="btn-save" id="btn-save">Enregistrer les modifications</button>
+
 				</div>
 			</div>
 
+			<!-- Danger zone -->
 			<div class="danger-zone">
 				<span class="danger-label">Zone dangereuse</span>
 				<button class="btn-delete" id="btn-delete">Supprimer mon compte</button>
@@ -114,12 +126,39 @@
 		</div>
 	</main>
 
+	<!-- Delete confirmation modal -->
+	<div class="modal-overlay" id="delete-modal">
+		<div class="modal-box">
+			<h3 class="modal-title">Supprimer mon compte</h3>
+			<p class="modal-desc">
+				Cette action est <strong>irréversible</strong>. Tous tes posts, commentaires et données
+				seront définitivement supprimés.
+			</p>
+			<p class="modal-confirm-hint">
+				Tape ton pseudo <strong id="modal-username-hint">...</strong> pour confirmer :
+			</p>
+			<input type="text" class="field-input" id="delete-confirm-input"
+				placeholder="Ton pseudo..." autocomplete="off">
+			<div class="modal-error" id="delete-modal-error"></div>
+			<div class="modal-actions">
+				<button class="btn-modal-cancel" id="btn-cancel-delete">Annuler</button>
+				<button class="btn-modal-confirm" id="btn-confirm-delete" disabled>
+					Supprimer définitivement
+				</button>
+			</div>
+		</div>
+	</div>
+
 	<footer>
 		<a href="/cgu.html" class="footer-cgu">Conditions générales d<span class="apo">'</span>utilisation</a>
 	</footer>
 
 	<script src="/assets/js/config.js"></script>
 	<script>
+		let currentUsername = '';
+		let originalEmail = '';
+
+		// ── Load profile ──────────────────────────────────────
 		async function loadProfil() {
 			try {
 				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
@@ -129,10 +168,19 @@
 				}
 				const data = await res.json();
 
+				currentUsername = data.username;
+				originalEmail = data.email;
+
 				document.getElementById('profil-username').textContent = data.username;
 				document.getElementById('account-btn').textContent = data.username;
-				document.getElementById('avatar-initials').textContent =
-					data.username.substring(0, 2).toUpperCase();
+				document.getElementById('modal-username-hint').textContent = data.username;
+
+				if (data.pdp) {
+					setAvatarImg(data.pdp, false);
+				} else {
+					document.getElementById('avatar-initials').textContent =
+						data.username.substring(0, 2).toUpperCase();
+				}
 
 				document.getElementById('input-pseudo').value = data.username;
 				document.getElementById('input-email').value = data.email;
@@ -146,37 +194,194 @@
 			}
 		}
 
-		async function deleteAccount() {
-			const confirmation = confirm("Es-tu sûr de vouloir supprimer ton compte ? Cette action est irréversible.");
-			if (!confirmation) return;
+		// ── Avatar helpers ────────────────────────────────────
+		function setAvatarImg(src, isPreview) {
+			const img = document.getElementById('avatar-img');
+			const initials = document.getElementById('avatar-initials');
+			img.src = src;
+			img.style.display = 'block';
+			initials.style.display = 'none';
 
-			try {
-				const res = await fetch(API_URL + '/api/delete-profil', {
-					method: 'DELETE',
-					credentials: 'include'
-				});
-
-				if (res.ok) {
-					alert("Ton compte a été supprimé.");
-					window.location.href = '/index.html';
-				} else {
-					const err = await res.text();
-					alert("Erreur : " + err);
-				}
-			} catch (error) {
-				console.error("Erreur suppression:", error);
-				alert("Impossible de contacter le serveur.");
+			if (isPreview) {
+				document.getElementById('upload-preview').src = src;
+				document.getElementById('upload-preview').style.display = 'block';
+				document.getElementById('upload-placeholder').style.display = 'none';
 			}
 		}
+
+		// ── Avatar upload ─────────────────────────────────────
+		document.getElementById('avatar-upload-box').addEventListener('click', function () {
+			document.getElementById('avatar-input').click();
+		});
+
+		document.getElementById('avatar-input').addEventListener('change', async function (e) {
+			const file = e.target.files[0];
+			if (!file) return;
+
+			const reader = new FileReader();
+			reader.onload = function (ev) { setAvatarImg(ev.target.result, true); };
+			reader.readAsDataURL(file);
+
+			const formData = new FormData();
+			formData.append('avatar', file);
+
+			try {
+				const res = await fetch(API_URL + '/api/upload-avatar', {
+					method: 'POST',
+					body: formData,
+					credentials: 'include'
+				});
+				if (!res.ok) {
+					showMsg(await res.text(), 'error');
+				} else {
+					const data = await res.json();
+					setAvatarImg(data.pdp, false);
+				}
+			} catch (err) {
+				showMsg("Erreur lors de l'upload", 'error');
+			}
+		});
+
+		// ── Edit toggle (pseudo / email) ──────────────────────
+		function toggleEdit(inputId, btnId) {
+			const input = document.getElementById(inputId);
+			const btn = document.getElementById(btnId);
+			if (input.readOnly) {
+				input.readOnly = false;
+				input.focus();
+				btn.textContent = 'Annuler';
+				btn.classList.add('is-cancel');
+			} else {
+				input.value = inputId === 'input-pseudo' ? currentUsername : originalEmail;
+				input.readOnly = true;
+				btn.textContent = 'Modifier';
+				btn.classList.remove('is-cancel');
+			}
+		}
+
+		document.getElementById('btn-pseudo').addEventListener('click', function () {
+			toggleEdit('input-pseudo', 'btn-pseudo');
+		});
+
+		document.getElementById('btn-email').addEventListener('click', function () {
+			toggleEdit('input-email', 'btn-email');
+		});
 
 		document.getElementById('btn-password').addEventListener('click', function () {
 			window.location.href = '/forgot-password.html';
 		});
 
-		document.getElementById('btn-delete').addEventListener('click', deleteAccount);
+		// ── Save pseudo / email ───────────────────────────────
+		document.getElementById('btn-save').addEventListener('click', async function () {
+			const pseudo = document.getElementById('input-pseudo').value.trim();
+			const email = document.getElementById('input-email').value.trim();
 
-		document.getElementById('avatar-upload-box').addEventListener('click', function () {
-			document.getElementById('avatar-input').click();
+			if (!pseudo || !email) {
+				showMsg('Champs requis manquants', 'error');
+				return;
+			}
+
+			const formData = new FormData();
+			formData.append('username', pseudo);
+			formData.append('email', email);
+
+			try {
+				const res = await fetch(API_URL + '/api/update-profil', {
+					method: 'POST',
+					body: formData,
+					credentials: 'include'
+				});
+
+				if (res.ok) {
+					const data = await res.json();
+					currentUsername = data.username;
+					originalEmail = data.email;
+
+					document.getElementById('profil-username').textContent = data.username;
+					document.getElementById('account-btn').textContent = data.username;
+					document.getElementById('modal-username-hint').textContent = data.username;
+
+					const hasImg = document.getElementById('avatar-img').style.display !== 'none';
+					if (!hasImg) {
+						document.getElementById('avatar-initials').textContent =
+							data.username.substring(0, 2).toUpperCase();
+					}
+
+					['input-pseudo', 'input-email'].forEach(function (id) {
+						document.getElementById(id).readOnly = true;
+					});
+					['btn-pseudo', 'btn-email'].forEach(function (id) {
+						const btn = document.getElementById(id);
+						btn.textContent = 'Modifier';
+						btn.classList.remove('is-cancel');
+					});
+
+					showMsg('Modifications enregistrées !', 'success');
+				} else {
+					showMsg(await res.text(), 'error');
+				}
+			} catch (err) {
+				showMsg('Erreur serveur', 'error');
+			}
+		});
+
+		// ── Feedback message ──────────────────────────────────
+		function showMsg(text, type) {
+			const el = document.getElementById('save-msg');
+			el.textContent = text;
+			el.style.display = 'block';
+			if (type === 'success') {
+				el.style.background = '#0d2a1a';
+				el.style.border = '1px solid #166534';
+				el.style.color = '#4ade80';
+			} else {
+				el.style.background = '#2a0d0d';
+				el.style.border = '1px solid #4d1a1a';
+				el.style.color = '#f87171';
+			}
+			clearTimeout(el._timeout);
+			el._timeout = setTimeout(function () { el.style.display = 'none'; }, 4000);
+		}
+
+		// ── Delete modal ──────────────────────────────────────
+		document.getElementById('btn-delete').addEventListener('click', function () {
+			document.getElementById('delete-confirm-input').value = '';
+			document.getElementById('btn-confirm-delete').disabled = true;
+			document.getElementById('delete-modal-error').style.display = 'none';
+			document.getElementById('delete-modal').classList.add('active');
+		});
+
+		document.getElementById('btn-cancel-delete').addEventListener('click', function () {
+			document.getElementById('delete-modal').classList.remove('active');
+		});
+
+		document.getElementById('delete-modal').addEventListener('click', function (e) {
+			if (e.target === this) this.classList.remove('active');
+		});
+
+		document.getElementById('delete-confirm-input').addEventListener('input', function () {
+			document.getElementById('btn-confirm-delete').disabled =
+				this.value !== currentUsername;
+		});
+
+		document.getElementById('btn-confirm-delete').addEventListener('click', async function () {
+			try {
+				const res = await fetch(API_URL + '/api/delete-profil', {
+					method: 'DELETE',
+					credentials: 'include'
+				});
+				if (res.ok) {
+					window.location.href = '/index.html';
+				} else {
+					const errEl = document.getElementById('delete-modal-error');
+					errEl.textContent = await res.text();
+					errEl.style.display = 'block';
+				}
+			} catch (err) {
+				const errEl = document.getElementById('delete-modal-error');
+				errEl.textContent = 'Erreur serveur';
+				errEl.style.display = 'block';
+			}
 		});
 
 		document.addEventListener('DOMContentLoaded', loadProfil);
