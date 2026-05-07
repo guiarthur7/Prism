@@ -66,6 +66,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 		MaxAge:   3600 * 24,
 		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	w.Header().Set("Content-Type", "application/json")
@@ -83,6 +84,10 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Session invalide", http.StatusUnauthorized)
 		return
 	}
+
+	w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	w.Header().Set("Pragma", "no-cache")
+	w.Header().Set("Expires", "0")
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"username": username})
 }
