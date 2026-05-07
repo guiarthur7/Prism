@@ -36,6 +36,7 @@ func InitDB() {
     	auteurId INTEGER NOT NULL,
     	datePublication DATETIME,
     	nbLikes INTEGER DEFAULT 0,
+		nbComments INTEGER DEFAULT 0,
     	FOREIGN KEY (auteurId) REFERENCES Users(id)
 	);`
 	_, err = DB.Exec(creerTablePost)

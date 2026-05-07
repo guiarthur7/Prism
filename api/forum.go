@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -10,11 +11,19 @@ type postStats struct {
 	Titre   string
 	Contenu string
 	IdUser  int
-	Date    time.Time
+	Date    string
+}
+
+type postCard struct {
+	Titre      string `json:"titre"`
+	Contenu    string `json:"content"`
+	Username   string `json:"username"`
+	Date       string `json:"date"`
+	NbLikes    int    `json:"nbLikes"`
+	NbComments int    `json:"nbComments"`
 }
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("--- REQUÊTE REÇUE ---")
 	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		http.Error(w, "Erreur lors de l'analyse du formulaire", http.StatusBadRequest)
 		return
@@ -34,6 +43,8 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	date := time.Now().Format("2006-01-02 15:04:05")
+
 	var userId int
 	err = DB.QueryRow("SELECT id FROM Users WHERE username = ?", username).Scan(&userId)
 	if err != nil {
@@ -44,16 +55,41 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	data.Titre = r.FormValue("title")
 	data.Contenu = r.FormValue("content")
 	data.IdUser = userId
-	data.Date = time.Now()
+	data.Date = date
 
 	_, err = DB.Exec("INSERT INTO Post (titre, contenu, auteurId, datePublication) VALUES (?, ?, ?, ?)",
 		data.Titre, data.Contenu, data.IdUser, data.Date)
 
 	if err != nil {
 		fmt.Println("ERREUR SQL DÉTAILLÉE :", err)
-		http.Error(w, fmt.Sprintf("Erreur lors de la sauvegarde: %v", err), http.StatusInternalServerError)
+		http.Error(w, "Erreur lors de la sauvegarde", http.StatusInternalServerError)
 		return
 	}
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func getAllPostHandler(w http.ResponseWriter, r *http.Request) {
+	rows, err := DB.Query("SELECT id, titre, contenu, auteurId, datePublication FROM Post")
+	if err != nil {
+		fmt.Println("Erreur Query:", err)
+		http.Error(w, "Erreur serveur", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	posts := []postCard{}
+	for rows.Next() {
+		var p postCard
+		var id int
+
+		if err := rows.Scan(&id, &p.Titre, &p.Contenu, &p.Username, &p.Date); err != nil {
+			fmt.Println("Erreur Scan:", err)
+			continue
+		}
+
+		posts = append(posts, p)
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(posts)
 }
