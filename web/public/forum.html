@@ -63,80 +63,8 @@
 				<a href="createpost.html" class="btn-new-post">Nouveau post</a>
 			</div>
 
-			<div class="post-list">
-
-				<div class="post-card">
-					<div class="post-head">
-						<span class="post-title">Nouvelle fusée SpaceX !</span>
-						<span class="post-time">Il y a 2h</span>
-					</div>
-					<div class="post-author">par alexis_m</div>
-					<div class="post-footer">
-						<span class="post-stat">&#9829; 47 likes</span>
-						<span class="post-stat"><span class="label">Msg</span> 12 comms</span>
-					</div>
-				</div>
-
-				<div class="post-card">
-					<div class="post-head">
-						<span class="post-title">J<span class="apo">'</span>ai vu la lune Hier !</span>
-						<span class="post-time">Il y a 5h</span>
-					</div>
-					<div class="post-author">par julie.space</div>
-					<div class="post-footer">
-						<span class="post-stat">&#9829; 83 likes</span>
-						<span class="post-stat"><span class="label">Msg</span> 28 comms</span>
-					</div>
-				</div>
-
-				<div class="post-card">
-					<div class="post-head">
-						<span class="post-title">Info NASA</span>
-						<span class="post-time">Hier</span>
-					</div>
-					<div class="post-author">par thomas_b</div>
-					<div class="post-footer">
-						<span class="post-stat">&#9829; 61 likes</span>
-						<span class="post-stat"><span class="label">Msg</span> 19 comms</span>
-					</div>
-				</div>
-
-				<div class="post-card">
-					<div class="post-head">
-						<span class="post-title">Pleine lune ce soir</span>
-						<span class="post-time">Hier</span>
-					</div>
-					<div class="post-author">par nina_muskkk</div>
-					<div class="post-footer">
-						<span class="post-stat">&#9829; 105 likes</span>
-						<span class="post-stat"><span class="label">Msg</span> 43 comms</span>
-					</div>
-				</div>
-
-				<div class="post-card">
-					<div class="post-head">
-						<span class="post-title">Photos observation constellation</span>
-						<span class="post-time">2 jours</span>
-					</div>
-					<div class="post-author">par marc_g</div>
-					<div class="post-footer">
-						<span class="post-stat">&#9829; 29 likes</span>
-						<span class="post-stat"><span class="label">Msg</span> 8 comms</span>
-					</div>
-				</div>
-
-				<div class="post-card">
-					<div class="post-head">
-						<span class="post-title">Débat : Mars avant 2030 ?</span>
-						<span class="post-time">3 jours</span>
-					</div>
-					<div class="post-author">par cosmonaute42</div>
-					<div class="post-footer">
-						<span class="post-stat">&#9829; 212 likes</span>
-						<span class="post-stat"><span class="label">Msg</span> 67 comms</span>
-					</div>
-				</div>
-
+			<div class="post-list" id="post-list">
+				<p style="color:#8491AF;font-family:'Inter',sans-serif;font-size:14px;">Chargement...</p>
 			</div>
 		</div>
 	</main>
@@ -206,8 +134,94 @@
 			}
 		}
 
+		// ── Posts ─────────────────────────────────────────────
+		let allPosts = [];
+		let currentSort = 'tous';
+		let searchQuery = '';
+
+		function escHtml(s) {
+			return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+		}
+
+		function formatDate(str) {
+			const d = new Date(str), now = new Date();
+			const diff = now - d;
+			const min = Math.floor(diff / 60000);
+			const h = Math.floor(diff / 3600000);
+			const days = Math.floor(diff / 86400000);
+			if (min < 1) return "À l'instant";
+			if (min < 60) return 'Il y a ' + min + 'min';
+			if (h < 24) return 'Il y a ' + h + 'h';
+			if (days === 1) return 'Hier';
+			if (days < 7) return 'Il y a ' + days + ' jours';
+			return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+		}
+
+		function buildCard(p) {
+			return '<div class="post-card">' +
+				'<div class="post-head">' +
+				'<span class="post-title">' + escHtml(p.titre) + '</span>' +
+				'<span class="post-time">' + formatDate(p.date) + '</span>' +
+				'</div>' +
+				'<div class="post-author">par ' + escHtml(p.username) + '</div>' +
+				'<div class="post-footer">' +
+				'<span class="post-stat">&#9829; ' + (p.nbLikes || 0) + ' likes</span>' +
+				'<span class="post-stat"><span class="label">Msg</span> ' + (p.nbComments || 0) + ' comms</span>' +
+				'</div></div>';
+		}
+
+		function renderPosts() {
+			let posts = allPosts.slice();
+			if (searchQuery) {
+				posts = posts.filter(p =>
+					p.titre.toLowerCase().includes(searchQuery) ||
+					p.username.toLowerCase().includes(searchQuery)
+				);
+			}
+			if (currentSort === 'recents') {
+				posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+			} else if (currentSort === 'populaires') {
+				posts.sort((a, b) => (b.nbLikes || 0) - (a.nbLikes || 0));
+			} else if (currentSort === 'commentes') {
+				posts.sort((a, b) => (b.nbComments || 0) - (a.nbComments || 0));
+			}
+			const list = document.getElementById('post-list');
+			if (posts.length === 0) {
+				list.innerHTML = '<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Aucun post trouvé.</p>';
+			} else {
+				list.innerHTML = posts.map(buildCard).join('');
+			}
+		}
+
+		async function loadPosts() {
+			try {
+				const res = await fetch(API_URL + '/get-posts');
+				if (!res.ok) throw new Error();
+				allPosts = await res.json();
+				renderPosts();
+			} catch (e) {
+				document.getElementById('post-list').innerHTML =
+					'<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Impossible de charger les posts.</p>';
+			}
+		}
+
+		document.querySelector('.search-bar input').addEventListener('input', function () {
+			searchQuery = this.value.trim().toLowerCase();
+			renderPosts();
+		});
+
+		document.querySelectorAll('.filter-btn').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+				this.classList.add('active');
+				const map = { 'Tous': 'tous', 'Récents': 'recents', 'Populaires': 'populaires', 'Commentés': 'commentes' };
+				currentSort = map[this.textContent] || 'tous';
+				renderPosts();
+			});
+		});
+
 		document.getElementById('logout-btn').addEventListener('click', handleLogout);
-		document.addEventListener('DOMContentLoaded', checkAuth);
+		document.addEventListener('DOMContentLoaded', function () { checkAuth(); loadPosts(); });
 	</script>
 
 </body>

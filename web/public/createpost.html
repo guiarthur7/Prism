@@ -1,75 +1,296 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forum — Prism.</title>
-    <link rel="icon" href="/assets/images/prism.ico" type="image/x-icon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/style.css">
-    <link rel="stylesheet" href="/assets/css/forum.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Nouveau post — Prism.</title>
+	<link rel="icon" href="/assets/images/prism.ico" type="image/x-icon">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/assets/css/style.css">
+	<link rel="stylesheet" href="/assets/css/forum.css">
+	<style>
+		.create-wrap {
+			max-width: 1100px;
+			width: 100%;
+			margin: 0 auto;
+			padding: 40px 24px 60px;
+			box-sizing: border-box;
+		}
+		.create-back {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 13px;
+			font-family: 'Inter', sans-serif;
+			color: #8491AF;
+			text-decoration: none;
+			margin-bottom: 24px;
+			transition: color 0.15s;
+		}
+		.create-back:hover { color: #fff; }
+		.create-back svg {
+			width: 14px; height: 14px;
+			stroke: currentColor; fill: none;
+			stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+		}
+		.create-title {
+			font-size: 32px;
+			font-family: 'ChooseSpaces', sans-serif;
+			font-weight: normal;
+			font-style: italic;
+			color: #fff;
+			margin-bottom: 4px;
+		}
+		.create-subtitle {
+			font-size: 14px;
+			font-family: 'Inter', sans-serif;
+			color: #8491AF;
+			margin-bottom: 28px;
+		}
+		.create-card {
+			background: #161C2D;
+			border: 1px solid #252C40;
+			border-radius: 12px;
+			padding: 32px 36px;
+			display: flex;
+			flex-direction: column;
+			gap: 22px;
+			width: 100%;
+			box-sizing: border-box;
+		}
+		.c-field { display: flex; flex-direction: column; gap: 8px; }
+		.c-label { font-size: 13px; font-family: 'Inter', sans-serif; color: #8491AF; }
+		.c-input {
+			background: #10121A;
+			border: 1px solid #252C40;
+			border-radius: 8px;
+			padding: 13px 16px;
+			color: #fff;
+			font-size: 15px;
+			font-family: 'Inter', sans-serif;
+			outline: none;
+			width: 100%;
+			box-sizing: border-box;
+			transition: border-color 0.2s;
+		}
+		.c-input:focus { border-color: #5380FF; }
+		.c-input::placeholder { color: #3A4260; }
+		.c-textarea { min-height: 320px; resize: vertical; line-height: 1.65; }
+		.c-count {
+			font-size: 12px;
+			font-family: 'Inter', sans-serif;
+			color: #3A4260;
+			text-align: right;
+			margin-top: -14px;
+		}
+		.c-count.warn { color: #f59e0b; }
+		.create-actions {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 12px;
+			padding-top: 4px;
+			border-top: 1px solid #252C40;
+			margin-top: 4px;
+		}
+		.btn-cancel-post {
+			background: #1E2436;
+			border: 1px solid #252C40;
+			border-radius: 8px;
+			padding: 12px 26px;
+			color: #8491AF;
+			font-size: 13px;
+			font-family: 'ChooseSpaces', sans-serif;
+			text-decoration: none;
+			transition: background 0.15s, color 0.15s;
+		}
+		.btn-cancel-post:hover { background: #252C40; color: #fff; }
+		.btn-publish {
+			background: #5380FF;
+			border: none;
+			border-radius: 8px;
+			padding: 12px 32px;
+			color: #fff;
+			font-size: 13px;
+			font-family: 'ChooseSpaces', sans-serif;
+			cursor: pointer;
+			transition: background 0.15s, opacity 0.15s;
+		}
+		.btn-publish:hover:not(:disabled) { background: #4570ef; }
+		.btn-publish:disabled { opacity: 0.35; cursor: not-allowed; }
+		.create-error {
+			display: none;
+			padding: 10px 14px;
+			border-radius: 8px;
+			background: #2a0d0d;
+			border: 1px solid #4d1a1a;
+			color: #f87171;
+			font-size: 13px;
+			font-family: 'Inter', sans-serif;
+		}
+		@media (max-width: 768px) {
+			.create-wrap { padding: 28px 20px 48px; }
+			.create-card { padding: 24px; }
+		}
+		@media (max-width: 480px) {
+			.create-wrap { padding: 20px 16px 40px; }
+			.create-card { padding: 18px; }
+			.create-actions { flex-direction: column-reverse; align-items: stretch; padding-top: 12px; }
+			.btn-cancel-post, .btn-publish { text-align: center; }
+		}
+	</style>
 </head>
 
 <body>
 
-    <header>
-        <div class="header-brand">
-            <a href="/index.html">
-                <img src="/assets/images/PrismLogo.png" alt="Prism logo">
-            </a>
-            <div class="header-title">
-                <a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
-                <div class="brand-underline"></div>
-            </div>
-        </div>
+	<header>
+		<div class="header-brand">
+			<a href="/index.html">
+				<img src="/assets/images/PrismLogo.png" alt="Prism logo">
+			</a>
+			<div class="header-title">
+				<a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
+				<div class="brand-underline"></div>
+			</div>
+		</div>
 
-        <nav class="header-nav">
-            <a href="/forum.html" class="nav-link">Forum</a>
-            <a href="/reseau.html" class="nav-link">Réseau</a>
-        </nav>
+		<nav class="header-nav">
+			<a href="/forum.html" class="nav-link active">Forum</a>
+			<a href="/reseau.html" class="nav-link">Réseau</a>
+		</nav>
 
-        <div class="header-buttons">
-            <a href="/profil.html" class="btn-account-active" id="account-btn">Mon compte</a>
-        </div>
-    </header>
+		<div class="header-buttons">
+			<a href="/profil.html" class="btn-account" id="account-btn">
+				<div class="account-avatar" id="account-avatar">
+					<img src="" alt="" id="account-avatar-img" style="display:none;">
+					<span id="account-avatar-initials"></span>
+				</div>
+				<span id="account-username">Mon compte</span>
+			</a>
+		</div>
+	</header>
 
-    <form id="post-form" method="POST">
-        <input type="text" name="title">
-        <input type="text" name="content">
+	<main>
+		<div class="create-wrap">
 
-        <div id="error-msg" style="color: red; display: none;"></div>
+			<a href="/forum.html" class="create-back">
+				<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+				Retour au forum
+			</a>
 
-        <button type="submit" class="create">Créer le post</button>
-    </form>
+			<h1 class="create-title">Nouveau post</h1>
+			<p class="create-subtitle">Partage quelque chose avec la communauté</p>
+
+			<div class="create-error" id="error-msg"></div>
+
+			<form class="create-card" id="post-form">
+
+				<div class="c-field">
+					<label class="c-label">Titre</label>
+					<input type="text" name="title" class="c-input" id="input-title"
+						placeholder="Donne un titre à ton post..." maxlength="120" autocomplete="off" required>
+					<span class="c-count" id="title-count">0 / 120</span>
+				</div>
+
+				<div class="c-field">
+					<label class="c-label">Contenu</label>
+					<textarea name="content" class="c-input c-textarea" id="input-content"
+						placeholder="Partage tes idées, questions ou découvertes..." maxlength="4000"
+						required></textarea>
+					<span class="c-count" id="content-count">0 / 4000</span>
+				</div>
+
+				<div class="create-actions">
+					<a href="/forum.html" class="btn-cancel-post">Annuler</a>
+					<button type="submit" class="btn-publish" id="btn-publish" disabled>Publier</button>
+				</div>
+
+			</form>
+		</div>
+	</main>
+
+	<footer>
+		<a href="/cgu.html" class="footer-cgu">Conditions generales d<span class="apo">'</span>utilisation</a>
+		<span>Made with <span class="heart">♥</span> by <a href="/about.html" class="footer-team"><span
+					class="name">Prism<span class="dot">.</span></span> team<span class="dot">.</span></a></span>
+	</footer>
+
+	<script src="/assets/js/config.js"></script>
+	<script>
+		async function checkAuth() {
+			try {
+				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
+				if (!res.ok) { window.location.href = '/login.html'; return; }
+				const data = await res.json();
+				document.getElementById('account-username').textContent = data.username;
+				const img = document.getElementById('account-avatar-img');
+				const initials = document.getElementById('account-avatar-initials');
+				if (data.pdp) {
+					img.src = data.pdp;
+					img.style.display = 'block';
+					initials.style.display = 'none';
+				} else {
+					initials.textContent = data.username.substring(0, 2).toUpperCase();
+				}
+			} catch (e) {
+				window.location.href = '/login.html';
+			}
+		}
+
+		const titleInput = document.getElementById('input-title');
+		const contentInput = document.getElementById('input-content');
+		const titleCount = document.getElementById('title-count');
+		const contentCount = document.getElementById('content-count');
+		const publishBtn = document.getElementById('btn-publish');
+
+		function updateCounters() {
+			const tLen = titleInput.value.length;
+			const cLen = contentInput.value.length;
+			titleCount.textContent = tLen + ' / 120';
+			titleCount.classList.toggle('warn', tLen > 100);
+			contentCount.textContent = cLen + ' / 4000';
+			contentCount.classList.toggle('warn', cLen > 3500);
+			publishBtn.disabled = tLen === 0 || cLen === 0;
+		}
+
+		titleInput.addEventListener('input', updateCounters);
+		contentInput.addEventListener('input', updateCounters);
+
+		document.getElementById('post-form').addEventListener('submit', async function (e) {
+			e.preventDefault();
+			const errorEl = document.getElementById('error-msg');
+			errorEl.style.display = 'none';
+			publishBtn.disabled = true;
+			publishBtn.textContent = 'Publication...';
+
+			try {
+				const res = await fetch(API_URL + '/create-post', {
+					method: 'POST',
+					body: new FormData(e.target),
+					credentials: 'include'
+				});
+				if (res.ok) {
+					window.location.href = '/forum.html';
+				} else {
+					errorEl.textContent = (await res.text()) || 'Erreur lors de la publication.';
+					errorEl.style.display = 'block';
+					publishBtn.disabled = false;
+					publishBtn.textContent = 'Publier';
+				}
+			} catch (err) {
+				errorEl.textContent = 'Impossible de contacter le serveur.';
+				errorEl.style.display = 'block';
+				publishBtn.disabled = false;
+				publishBtn.textContent = 'Publier';
+			}
+		});
+
+		document.addEventListener('DOMContentLoaded', checkAuth);
+	</script>
 
 </body>
-
-<script src="/assets/js/config.js"></script>
-
-<script>
-    document.getElementById('post-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const errorEl = document.getElementById('error-msg');
-        errorEl.style.display = 'none';
-
-        fetch(API_URL + '/create-post', {
-            method: 'POST',
-            body: new FormData(e.target),
-            credentials: 'include'
-        }).then(function (r) {
-            if (r.ok) {
-                window.location.href = '/forum.html';
-            } else {
-                r.text().then(function (msg) {
-                    errorEl.textContent = msg;
-                    errorEl.style.display = 'block';
-                });
-            }
-        });
-    });
-</script>
 
 </html>
