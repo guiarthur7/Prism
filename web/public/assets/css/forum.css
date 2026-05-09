@@ -65,6 +65,33 @@
 	display: block;
 }
 
+.btn-logout {
+	background: transparent;
+	border: 1px solid rgba(239, 68, 68, 0.35);
+	border-radius: 8px;
+	width: 36px;
+	height: 36px;
+	padding: 7px;
+	box-sizing: border-box;
+	cursor: pointer;
+	margin-left: 8px;
+	flex-shrink: 0;
+	transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.btn-logout img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	display: block;
+}
+
+.btn-logout:hover {
+	background: rgba(239, 68, 68, 0.12);
+	border-color: #ef4444;
+	box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+}
+
 .forum-container {
 	max-width: 1100px;
 	width: 100%;
