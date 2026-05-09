@@ -34,7 +34,7 @@ func ReseauHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		DB.QueryRow("SELECT COUNT(*) FROM Post WHERE auteurId = ?", id).Scan(&u.NbPost)
 		DB.QueryRow("SELECT COUNT(*) FROM Commentaire WHERE auteurId = ?", id).Scan(&u.NbComment)
-		DB.QueryRow("SELECT COUNT(*) FROM Like WHERE userId = ?", id).Scan(&u.NbLike)
+		DB.QueryRow(`SELECT COUNT(*) FROM "Like" WHERE userId = ?`, id).Scan(&u.NbLike)
 		users = append(users, u)
 	}
 

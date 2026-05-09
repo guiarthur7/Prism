@@ -71,6 +71,9 @@ func InitDB() {
 		log.Fatal(err)
 	}
 
+	DB.Exec(`ALTER TABLE Post ADD COLUMN nbLikes INTEGER DEFAULT 0`)
+	DB.Exec(`ALTER TABLE Post ADD COLUMN nbComments INTEGER DEFAULT 0`)
+
 	creerTableResetTokens := `CREATE TABLE PasswordResetTokens (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		userId INTEGER NOT NULL,

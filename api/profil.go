@@ -47,7 +47,7 @@ func statsProfilHandler(w http.ResponseWriter, r *http.Request) {
 
 	DB.QueryRow("SELECT COUNT(*) FROM Post WHERE auteurId = ?", userId).Scan(&data.NbPost)
 	DB.QueryRow("SELECT COUNT(*) FROM Commentaire WHERE auteurId = ?", userId).Scan(&data.NbComment)
-	DB.QueryRow("SELECT COUNT(*) FROM Like WHERE userId = ?", userId).Scan(&data.NbLike)
+	DB.QueryRow(`SELECT COUNT(*) FROM "Like" WHERE userId = ?`, userId).Scan(&data.NbLike)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(data)

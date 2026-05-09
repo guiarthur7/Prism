@@ -23,7 +23,7 @@ func statsHandler(w http.ResponseWriter, r *http.Request) {
 	var data statsData
 	DB.QueryRow("SELECT COUNT(*) FROM Users").Scan(&data.NbUser)
 	DB.QueryRow("SELECT COUNT(*) FROM Post").Scan(&data.NbPost)
-	DB.QueryRow("SELECT COUNT(*) FROM Like").Scan(&data.NbLike)
+	DB.QueryRow(`SELECT COUNT(*) FROM "Like"`).Scan(&data.NbLike)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(data)
 }

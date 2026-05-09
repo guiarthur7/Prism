@@ -71,7 +71,9 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 func getAllPostHandler(w http.ResponseWriter, r *http.Request) {
 	query := `
-		SELECT p.titre, p.contenu, u.username, p.datePublication, p.nbLikes, p.nbComments
+		SELECT p.titre, p.contenu, u.username, p.datePublication,
+			(SELECT COUNT(*) FROM "Like" l WHERE l.postId = p.id),
+			(SELECT COUNT(*) FROM Commentaire c WHERE c.postId = p.id)
 		FROM Post p
 		JOIN Users u ON p.auteurId = u.id
 		ORDER BY p.datePublication DESC`
