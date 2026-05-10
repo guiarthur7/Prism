@@ -15,12 +15,15 @@ type postStats struct {
 }
 
 type postCard struct {
+	Id         int    `json:"id"`
 	Titre      string `json:"titre"`
 	Contenu    string `json:"content"`
 	Username   string `json:"username"`
+	Pdp        string `json:"pdp"`
 	Date       string `json:"date"`
 	NbLikes    int    `json:"nbLikes"`
 	NbComments int    `json:"nbComments"`
+	NbVues     int    `json:"nbVues"`
 }
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
@@ -71,9 +74,10 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 func getAllPostHandler(w http.ResponseWriter, r *http.Request) {
 	query := `
-		SELECT p.titre, p.contenu, u.username, p.datePublication,
+		SELECT p.id, p.titre, p.contenu, u.username, COALESCE(u.pdp,''), p.datePublication,
 			(SELECT COUNT(*) FROM "Like" l WHERE l.postId = p.id),
-			(SELECT COUNT(*) FROM Commentaire c WHERE c.postId = p.id)
+			(SELECT COUNT(*) FROM Commentaire c WHERE c.postId = p.id),
+			COALESCE(p.nbVues, 0)
 		FROM Post p
 		JOIN Users u ON p.auteurId = u.id
 		ORDER BY p.datePublication DESC`
@@ -89,14 +93,44 @@ func getAllPostHandler(w http.ResponseWriter, r *http.Request) {
 	posts := []postCard{}
 	for rows.Next() {
 		var p postCard
-
-		if err := rows.Scan(&p.Titre, &p.Contenu, &p.Username, &p.Date, &p.NbLikes, &p.NbComments); err != nil {
+		if err := rows.Scan(&p.Id, &p.Titre, &p.Contenu, &p.Username, &p.Pdp, &p.Date, &p.NbLikes, &p.NbComments, &p.NbVues); err != nil {
 			fmt.Println("Erreur Scan:", err)
 			continue
 		}
-
 		posts = append(posts, p)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(posts)
+}
+
+func getPostByIdHandler(w http.ResponseWriter, r *http.Request) {
+	id := r.URL.Query().Get("id")
+	if id == "" {
+		http.Error(w, "id manquant", http.StatusBadRequest)
+		return
+	}
+
+	_, err := DB.Exec(`UPDATE Post SET nbVues = COALESCE(nbVues, 0) + 1 WHERE id = ?`, id)
+	if err != nil {
+		fmt.Println("Erreur update vues:", err)
+	}
+
+	query := `
+		SELECT p.id, p.titre, p.contenu, u.username, COALESCE(u.pdp,''), p.datePublication,
+			(SELECT COUNT(*) FROM "Like" l WHERE l.postId = p.id),
+			(SELECT COUNT(*) FROM Commentaire c WHERE c.postId = p.id),
+			COALESCE(p.nbVues, 0)
+		FROM Post p
+		JOIN Users u ON p.auteurId = u.id
+		WHERE p.id = ?`
+
+	var p postCard
+	err = DB.QueryRow(query, id).Scan(&p.Id, &p.Titre, &p.Contenu, &p.Username, &p.Pdp, &p.Date, &p.NbLikes, &p.NbComments, &p.NbVues)
+	if err != nil {
+		http.Error(w, "Post introuvable", http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(p)
 }

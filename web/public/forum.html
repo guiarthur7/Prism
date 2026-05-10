@@ -155,7 +155,7 @@
 		}
 
 		function buildCard(p) {
-			return '<div class="post-card">' +
+			return '<a class="post-card" href="/post.html?id=' + p.id + '">' +
 				'<div class="post-head">' +
 				'<span class="post-title">' + escHtml(p.titre) + '</span>' +
 				'<span class="post-time">' + formatDate(p.date) + '</span>' +
@@ -164,7 +164,7 @@
 				'<div class="post-footer">' +
 				'<span class="post-stat">&#9829; ' + (p.nbLikes || 0) + ' likes</span>' +
 				'<span class="post-stat"><span class="label">Msg</span> ' + (p.nbComments || 0) + ' comms</span>' +
-				'</div></div>';
+				'</div></a>';
 		}
 
 		function renderPosts() {
