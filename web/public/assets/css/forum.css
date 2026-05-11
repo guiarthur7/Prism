@@ -173,6 +173,20 @@
 	color: #8491AF;
 }
 
+.filter-range {
+	display: flex;
+	flex-direction: column;
+	color: #8491AF;
+	font-family: 'Inter', sans-serif;
+	font-size: 13px;
+	gap: 5px;
+}
+
+#like-range {
+	cursor: pointer;
+	accent-color: #4f46e5;
+}
+
 
 @media (max-width: 768px) {
 	.forum-toolbar {

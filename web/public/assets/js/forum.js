@@ -2,6 +2,7 @@ let allPosts = [];
 let currentSort = 'tous';
 let sortDirection = 'desc'; 
 let searchQuery = '';
+let minLikes = 0;
 
 function buildCard(p) {
     return '<a class="post-card" href="/post.html?id=' + p.id + '">' +
@@ -27,6 +28,8 @@ function renderPosts() {
         );
     }
 
+    posts = posts.filter(p => (p.nbLikes || 0) >= minLikes);
+
     if (currentSort === 'recents') {
         posts.sort((a, b) => (new Date(b.date) - new Date(a.date)) * modifier);
     } else if (currentSort === 'populaires') {
@@ -37,7 +40,7 @@ function renderPosts() {
 
     const list = document.getElementById('post-list');
     if (posts.length === 0) {
-        list.innerHTML = '<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Aucun post trouvé.</p>';
+        list.innerHTML = '<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Aucun post ne correspond à ces critères.</p>';
     } else {
         list.innerHTML = posts.map(buildCard).join('');
     }
@@ -82,4 +85,14 @@ document.addEventListener('DOMContentLoaded', () => {
             renderPosts();
         });
     });
+    const likeRange = document.getElementById('like-range');
+    const rangeValue = document.getElementById('range-value');
+
+    if (likeRange) {
+    likeRange.addEventListener('input', function() {
+        minLikes = parseInt(this.value);
+        rangeValue.textContent = minLikes;
+        renderPosts();
+    });
+}
 });
