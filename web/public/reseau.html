@@ -81,29 +81,33 @@
 				? `<img src="${u.pdp}" alt="${u.username}">`
 				: initials;
 
-			return `<div class="member-card">
-				<div class="member-top">
-					<div class="member-avatar">${avatarHTML}</div>
-					<div class="member-info">
-						<span class="member-name">${u.username}</span>
-						<span class="member-sub">Membre Prism</span>
+			return `
+			<a href="/profilreseau.html?username=${encodeURIComponent(u.username)}">
+				<div class="member-card">
+					<div class="member-top">
+						<div class="member-avatar">${avatarHTML}</div>
+						<div class="member-info">
+							<span class="member-name">${u.username}</span>
+							<span class="member-sub">Membre Prism</span>
+						</div>
+					</div>
+					<div class="member-stats">
+						<div class="member-stat">
+							<span class="member-stat-num">${formatNum(u.nbPost)}</span>
+							<span class="member-stat-lbl">Posts</span>
+						</div>
+						<div class="member-stat">
+							<span class="member-stat-num">${formatNum(u.nbComment)}</span>
+							<span class="member-stat-lbl">Commentaires</span>
+						</div>
+						<div class="member-stat">
+							<span class="member-stat-num">${formatNum(u.nbLike)}</span>
+							<span class="member-stat-lbl">Likes</span>
+						</div>
 					</div>
 				</div>
-				<div class="member-stats">
-					<div class="member-stat">
-						<span class="member-stat-num">${formatNum(u.nbPost)}</span>
-						<span class="member-stat-lbl">Posts</span>
-					</div>
-					<div class="member-stat">
-						<span class="member-stat-num">${formatNum(u.nbComment)}</span>
-						<span class="member-stat-lbl">Commentaires</span>
-					</div>
-					<div class="member-stat">
-						<span class="member-stat-num">${formatNum(u.nbLike)}</span>
-						<span class="member-stat-lbl">Likes</span>
-					</div>
-				</div>
-			</div>`;
+			</a>
+			`;
 		}
 
 		function renderGrid(users) {
@@ -135,7 +139,6 @@
 			);
 		});
 
-		// ── Auth header ──────────────────────────────────────
 		async function checkAuth() {
 			try {
 				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
