@@ -39,6 +39,7 @@
 	border-radius: 10px;
 	overflow: hidden;
 	cursor: default;
+	text-decoration: none;
 	transition: background 0.15s, border-color 0.15s;
 }
 

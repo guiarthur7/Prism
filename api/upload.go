@@ -12,7 +12,7 @@ import (
 )
 
 const uploadDir = "../web/public/assets/uploads/"
-const maxUploadSize = 100 << 20 // 100 MB
+const maxUploadSize = 100 << 20
 
 var allowedExts = map[string]bool{
 	".jpg": true, ".jpeg": true, ".png": true, ".gif": true, ".webp": true,

@@ -154,14 +154,10 @@ func DeleteProfilHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Likes posés par l'utilisateur
 	DB.Exec(`DELETE FROM "Like" WHERE userId = ?`, userId)
-	// Commentaires écrits par l'utilisateur
 	DB.Exec(`DELETE FROM Commentaire WHERE auteurId = ?`, userId)
-	// Likes et commentaires sur ses posts
 	DB.Exec(`DELETE FROM "Like" WHERE postId IN (SELECT id FROM Post WHERE auteurId = ?)`, userId)
 	DB.Exec(`DELETE FROM Commentaire WHERE postId IN (SELECT id FROM Post WHERE auteurId = ?)`, userId)
-	// Ses posts
 	DB.Exec(`DELETE FROM Post WHERE auteurId = ?`, userId)
 
 	_, err = DB.Exec("DELETE FROM Users WHERE id = ?", userId)
