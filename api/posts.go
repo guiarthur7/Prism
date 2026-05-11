@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -147,11 +148,17 @@ func DeletePostHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Non autorisé", http.StatusForbidden)
 		return
 	}
+	var media string
+	DB.QueryRow("SELECT COALESCE(media,'') FROM Post WHERE id = ?", id).Scan(&media)
+
 	DB.Exec(`DELETE FROM "Like" WHERE postId = ?`, id)
 	DB.Exec("DELETE FROM Commentaire WHERE postId = ?", id)
 	if _, err = DB.Exec("DELETE FROM Post WHERE id = ?", id); err != nil {
 		http.Error(w, "Erreur suppression", http.StatusInternalServerError)
 		return
+	}
+	if media != "" {
+		os.Remove("../web/public" + media)
 	}
 	w.WriteHeader(http.StatusOK)
 }
