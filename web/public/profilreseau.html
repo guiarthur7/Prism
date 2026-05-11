@@ -57,15 +57,15 @@
             <p class="profil-since">Membre Prism</p>
         </div>
         <div class="profil-stats">
-            <div class="profil-stat-box" style="cursor: pointer;">
+            <div class="profil-stat-box" style="cursor: pointer;" id="stat-post">
                 <span class="stat-num" id="stat-posts">0</span>
                 <span class="stat-lbl">Posts</span>
             </div>
-            <div class="profil-stat-box" style="cursor: pointer;">
+            <div class="profil-stat-box" style="cursor: pointer;" id="stat-comment">
                 <span class="stat-num" id="stat-comments">0</span>
                 <span class="stat-lbl">Commentaires</span>
             </div>
-            <div class="profil-stat-box" style="cursor: pointer;">
+            <div class="profil-stat-box" style="cursor: pointer;" id="stat-like">
                 <span class="stat-num" id="stat-likes">0</span>
                 <span class="stat-lbl">Likes</span>
             </div>
@@ -84,6 +84,7 @@
 
     <script src="/assets/js/config.js"></script>
     <script>
+
         function formatNum(n) {
             if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
             return String(n);
@@ -131,12 +132,13 @@
         }
 
         async function LoadPosts() {
-
+            console.log("posts")
         }
         async function LoadLike() {
-
+            console.log("likes")
         }
         async function LoadComments() {
+            console.log("comments")
 
         }
 
@@ -182,6 +184,9 @@
             }
         }
 
+        document.getElementById("stat-post").addEventListener('click', LoadPosts);
+        document.getElementById("stat-like").addEventListener('click', LoadLike);
+        document.getElementById("stat-comment").addEventListener('click', LoadComments);
         document.getElementById('logout-btn').addEventListener('click', handleLogout);
         document.addEventListener('DOMContentLoaded', function () {
             checkAuth();

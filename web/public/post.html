@@ -92,7 +92,6 @@
 
 	<script src="/assets/js/config.js"></script>
 	<script>
-		// ── Auth ──────────────────────────────────────────────
 		async function checkAuth() {
 			try {
 				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
@@ -127,11 +126,10 @@
 		async function handleLogout() {
 			try {
 				await fetch(API_URL + '/logout', { method: 'POST', credentials: 'include' });
-			} catch {}
+			} catch { }
 			window.location.href = '/index.html';
 		}
 
-		// ── Helpers ───────────────────────────────────────────
 		function escHtml(s) {
 			return String(s)
 				.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -159,7 +157,6 @@
 			return '<span>' + escHtml(username.substring(0, 2).toUpperCase()) + '</span>';
 		}
 
-		// ── Load post ─────────────────────────────────────────
 		async function loadPost() {
 			const params = new URLSearchParams(window.location.search);
 			const id = params.get('id');
@@ -176,80 +173,78 @@
 
 				document.title = escHtml(p.titre) + ' — Prism.';
 
-				// Sidebar info
 				document.getElementById('info-likes').textContent = p.nbLikes || 0;
 				document.getElementById('info-comments').textContent = p.nbComments || 0;
 				document.getElementById('info-views').textContent = p.nbVues || 1;
 				document.getElementById('info-date').textContent = formatDate(p.date);
 				document.getElementById('post-sidebar').style.display = 'flex';
 
-				// Fictional like count (same as real for sidebar, displayed on button)
 				const likesDisplay = p.nbLikes || 0;
 
 				document.getElementById('post-main').innerHTML =
 					'<h1 class="post-detail-title">' + escHtml(p.titre) + '</h1>' +
 
 					'<div class="post-author-card">' +
-					  '<div class="post-author-left">' +
-					    '<div class="post-author-avatar">' + avatarHtml(p.username, p.pdp) + '</div>' +
-					    '<div>' +
-					      '<div class="post-author-name">' + escHtml(p.username) + '</div>' +
-					      '<div class="post-author-date">Publié ' + formatDate(p.date) + '</div>' +
-					    '</div>' +
-					  '</div>' +
-					  '<div class="post-views-badge">' +
-					    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
-					    (p.nbVues || 1) + ' vues' +
-					  '</div>' +
+					'<div class="post-author-left">' +
+					'<div class="post-author-avatar">' + avatarHtml(p.username, p.pdp) + '</div>' +
+					'<div>' +
+					'<div class="post-author-name">' + escHtml(p.username) + '</div>' +
+					'<div class="post-author-date">Publié ' + formatDate(p.date) + '</div>' +
+					'</div>' +
+					'</div>' +
+					'<div class="post-views-badge">' +
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
+					(p.nbVues || 1) + ' vues' +
+					'</div>' +
 					'</div>' +
 
 					'<div class="post-detail-content">' + escHtml(p.content || p.contenu || '') + '</div>' +
 
 					'<div class="post-actions">' +
-					  '<button class="post-action-btn" id="like-btn">&#9829; ' + likesDisplay + ' likes</button>' +
-					  '<button class="post-action-btn" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'Copié !\').catch(()=>{})">Partager</button>' +
+					'<button class="post-action-btn" id="like-btn">&#9829; ' + likesDisplay + ' likes</button>' +
+					'<button class="post-action-btn" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'Copié !\').catch(()=>{})">Partager</button>' +
 					'</div>' +
 
 					'<div class="post-comments-section">' +
-					  '<p class="post-comments-title">Commentaires (' + (p.nbComments || 3) + ')</p>' +
+					'<p class="post-comments-title">Commentaires (' + (p.nbComments || 3) + ')</p>' +
 
-					  '<div class="post-comment">' +
-					    '<div class="post-comment-head">' +
-					      '<div class="post-comment-author">' +
-					        '<div class="post-comment-avatar">AL</div>' +
-					        '<span class="post-comment-name">alexis_m</span>' +
-					      '</div>' +
-					      '<span class="post-comment-time">il y a 1h</span>' +
-					    '</div>' +
-					    '<p class="post-comment-text">Super retour ! Je suis d\'accord sur la lune, vaut le coup.</p>' +
-					  '</div>' +
+					'<div class="post-comment">' +
+					'<div class="post-comment-head">' +
+					'<div class="post-comment-author">' +
+					'<div class="post-comment-avatar">AL</div>' +
+					'<span class="post-comment-name">alexis_m</span>' +
+					'</div>' +
+					'<span class="post-comment-time">il y a 1h</span>' +
+					'</div>' +
+					'<p class="post-comment-text">Super retour ! Je suis d\'accord sur la lune, vaut le coup.</p>' +
+					'</div>' +
 
-					  '<div class="post-comment">' +
-					    '<div class="post-comment-head">' +
-					      '<div class="post-comment-author">' +
-					        '<div class="post-comment-avatar">JM</div>' +
-					        '<span class="post-comment-name">julie.muskkk</span>' +
-					      '</div>' +
-					      '<span class="post-comment-time">il y a 3h</span>' +
-					    '</div>' +
-					    '<p class="post-comment-text">Merci pour ce comparatif. Des ressources pour débuter l\'observation spatiale ?</p>' +
-					  '</div>' +
+					'<div class="post-comment">' +
+					'<div class="post-comment-head">' +
+					'<div class="post-comment-author">' +
+					'<div class="post-comment-avatar">JM</div>' +
+					'<span class="post-comment-name">julie.muskkk</span>' +
+					'</div>' +
+					'<span class="post-comment-time">il y a 3h</span>' +
+					'</div>' +
+					'<p class="post-comment-text">Merci pour ce comparatif. Des ressources pour débuter l\'observation spatiale ?</p>' +
+					'</div>' +
 
-					  '<div class="post-comment">' +
-					    '<div class="post-comment-head">' +
-					      '<div class="post-comment-author">' +
-					        '<div class="post-comment-avatar">TB</div>' +
-					        '<span class="post-comment-name">thomas_b</span>' +
-					      '</div>' +
-					      '<span class="post-comment-time">il y a 5h</span>' +
-					    '</div>' +
-					    '<p class="post-comment-text">Canon reste mon choix pour la simplicité. Excellent article !</p>' +
-					  '</div>' +
+					'<div class="post-comment">' +
+					'<div class="post-comment-head">' +
+					'<div class="post-comment-author">' +
+					'<div class="post-comment-avatar">TB</div>' +
+					'<span class="post-comment-name">thomas_b</span>' +
+					'</div>' +
+					'<span class="post-comment-time">il y a 5h</span>' +
+					'</div>' +
+					'<p class="post-comment-text">Canon reste mon choix pour la simplicité. Excellent article !</p>' +
+					'</div>' +
 
-					  '<div class="post-comment-input-row">' +
-					    '<input class="post-comment-input" type="text" placeholder="Ajouter un commentaire…">' +
-					    '<button class="post-comment-send">Envoyer</button>' +
-					  '</div>' +
+					'<div class="post-comment-input-row">' +
+					'<input class="post-comment-input" type="text" placeholder="Ajouter un commentaire…">' +
+					'<button class="post-comment-send">Envoyer</button>' +
+					'</div>' +
 					'</div>';
 
 			} catch {
