@@ -96,11 +96,26 @@ func getUserId(r *http.Request) (int, bool) {
 }
 
 func GetUserPostsHandler(w http.ResponseWriter, r *http.Request) {
-	userId, ok := getUserId(r)
+	var userId int
+	var ok bool
+
+	username := r.URL.Query().Get("username")
+	if username != "" {
+		err := DB.QueryRow("SELECT id FROM Users WHERE username = ?", username).Scan(&userId)
+		if err != nil {
+			http.Error(w, "Utilisateur introuvable", http.StatusNotFound)
+			return
+		}
+		ok = true
+	} else {
+		userId, ok = getUserId(r)
+	}
+
 	if !ok {
 		http.Error(w, "Non authentifié", http.StatusUnauthorized)
 		return
 	}
+
 	rows, err := DB.Query(`
 		SELECT p.id, p.titre, p.datePublication,
 			(SELECT COUNT(*) FROM "Like" l WHERE l.postId = p.id),
@@ -126,11 +141,26 @@ func GetUserPostsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetUserCommentsHandler(w http.ResponseWriter, r *http.Request) {
-	userId, ok := getUserId(r)
+	var userId int
+	var ok bool
+
+	username := r.URL.Query().Get("username")
+	if username != "" {
+		err := DB.QueryRow("SELECT id FROM Users WHERE username = ?", username).Scan(&userId)
+		if err != nil {
+			http.Error(w, "Utilisateur introuvable", http.StatusNotFound)
+			return
+		}
+		ok = true
+	} else {
+		userId, ok = getUserId(r)
+	}
+
 	if !ok {
 		http.Error(w, "Non authentifié", http.StatusUnauthorized)
 		return
 	}
+
 	rows, err := DB.Query(`
 		SELECT c.id, c.contenu, c.datePublication, c.postId, p.titre
 		FROM Commentaire c
@@ -154,11 +184,26 @@ func GetUserCommentsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetUserLikesHandler(w http.ResponseWriter, r *http.Request) {
-	userId, ok := getUserId(r)
+	var userId int
+	var ok bool
+
+	username := r.URL.Query().Get("username")
+	if username != "" {
+		err := DB.QueryRow("SELECT id FROM Users WHERE username = ?", username).Scan(&userId)
+		if err != nil {
+			http.Error(w, "Utilisateur introuvable", http.StatusNotFound)
+			return
+		}
+		ok = true
+	} else {
+		userId, ok = getUserId(r)
+	}
+
 	if !ok {
 		http.Error(w, "Non authentifié", http.StatusUnauthorized)
 		return
 	}
+
 	rows, err := DB.Query(`
 		SELECT p.id, p.titre, u.username, p.datePublication,
 			(SELECT COUNT(*) FROM "Like" l WHERE l.postId = p.id),

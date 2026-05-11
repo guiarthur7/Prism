@@ -41,6 +41,7 @@ func main() {
 	http.HandleFunc("/create-post", CreatePostHandler)
 	http.HandleFunc("/get-posts", getAllPostHandler)
 	http.HandleFunc("/get-post", getPostByIdHandler)
+	http.HandleFunc("/get-user", getUserByUsernameHandler)
 	http.HandleFunc("/api/delete-post", DeletePostHandler)
 	http.HandleFunc("/api/update-post", UpdatePostHandler)
 	http.HandleFunc("/api/comments", GetCommentsHandler)

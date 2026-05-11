@@ -352,10 +352,9 @@
 	background: rgba(239, 68, 68, 0.25);
 }
 
-/* Active account button (on profil page) */
 .btn-account-active {
-	background-color: #fff;
-	color: #10121A;
+	background-color: #1A1E2A;
+	color: #ffffff;
 	border: none;
 	border-radius: 8px;
 	padding: 10px 20px;
@@ -366,7 +365,6 @@
 	text-decoration: none;
 }
 
-/* ── Delete modal ────────────────────────────────────── */
 .modal-overlay {
 	display: none;
 	position: fixed;

@@ -1,0 +1,74 @@
+let allPosts = [];
+let currentSort = 'tous';
+let searchQuery = '';
+
+function buildCard(p) {
+    return '<a class="post-card" href="/post.html?id=' + p.id + '">' +
+        '<div class="post-head">' +
+        '<span class="post-title">' + escHtml(p.titre) + '</span>' +
+        '<span class="post-time">' + formatDate(p.date) + '</span>' +
+        '</div>' +
+        '<div class="post-author">par ' + escHtml(p.username) + '</div>' +
+        '<div class="post-footer">' +
+        '<span class="post-stat">&#9829; ' + (p.nbLikes || 0) + ' likes</span>' +
+        '<span class="post-stat"><span class="label">Msg</span> ' + (p.nbComments || 0) + ' comms</span>' +
+        '</div></a>';
+}
+
+function renderPosts() {
+    let posts = allPosts.slice();
+    if (searchQuery) {
+        posts = posts.filter(p =>
+            p.titre.toLowerCase().includes(searchQuery) ||
+            p.username.toLowerCase().includes(searchQuery)
+        );
+    }
+    if (currentSort === 'recents') {
+        posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+    } else if (currentSort === 'populaires') {
+        posts.sort((a, b) => (b.nbLikes || 0) - (a.nbLikes || 0));
+    } else if (currentSort === 'commentes') {
+        posts.sort((a, b) => (b.nbComments || 0) - (a.nbComments || 0));
+    }
+    const list = document.getElementById('post-list');
+    if (posts.length === 0) {
+        list.innerHTML = '<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Aucun post trouvé.</p>';
+    } else {
+        list.innerHTML = posts.map(buildCard).join('');
+    }
+}
+
+async function loadPosts() {
+    try {
+        const res = await fetch(API_URL + '/get-posts');
+        if (!res.ok) throw new Error();
+        allPosts = await res.json();
+        renderPosts();
+    } catch (e) {
+        document.getElementById('post-list').innerHTML =
+            '<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Impossible de charger les posts.</p>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    checkAuth();
+    loadPosts();
+
+    const searchInput = document.querySelector('.search-bar input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            searchQuery = this.value.trim().toLowerCase();
+            renderPosts();
+        });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const map = { 'Tous': 'tous', 'Récents': 'recents', 'Populaires': 'populaires', 'Commentés': 'commentes' };
+            currentSort = map[this.textContent] || 'tous';
+            renderPosts();
+        });
+    });
+});

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil — Prism.</title>
+    <link rel="icon" href="/assets/images/prism.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/forum.css">
+    <link rel="stylesheet" href="/assets/css/profil.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-brand">
+            <a href="/index.html">
+                <img src="/assets/images/PrismLogo.png" alt="Prism logo">
+            </a>
+            <div class="header-title">
+                <a href="/index.html" class="brand-name">Prism<span class="dot">.</span></a>
+                <div class="brand-underline"></div>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <a href="/forum.html" class="nav-link">Forum</a>
+            <a href="/reseau.html" class="nav-link">Réseau</a>
+        </nav>
+
+        <div class="header-buttons">
+            <a href="/profil.html" class="btn-account" id="account-btn">
+                <div class="account-avatar" id="account-avatar">
+                    <img src="" alt="" id="account-avatar-img" style="display:none;">
+                    <span id="account-avatar-initials"></span>
+                </div>
+                <span id="account-username">Mon compte</span>
+            </a>
+            <button id="logout-btn" class="btn-logout" style="display:none;" title="Déconnexion">
+                <img src="/assets/images/poweroff.png" alt="Déconnexion">
+            </button>
+        </div>
+    </header>
+
+    <div class="profil-hero">
+        <div class="profil-avatar">
+            <img src="" alt="" id="target-avatar-img"
+                style="display:none; width:100%; height:100%; border-radius:50%; object-fit:cover;">
+            <span id="target-avatar-initials">--</span>
+        </div>
+        <div class="profil-info">
+            <h1 class="profil-name" id="target-username">...</h1>
+            <p class="profil-since">Membre Prism</p>
+        </div>
+        <div class="profil-stats">
+            <div class="profil-stat-box" style="cursor: pointer;" id="stat-post">
+                <span class="stat-num" id="stat-posts">0</span>
+                <span class="stat-lbl">Posts</span>
+            </div>
+            <div class="profil-stat-box" style="cursor: pointer;" id="stat-comment">
+                <span class="stat-num" id="stat-comments">0</span>
+                <span class="stat-lbl">Commentaires</span>
+            </div>
+            <div class="profil-stat-box" style="cursor: pointer;" id="stat-like">
+                <span class="stat-num" id="stat-likes">0</span>
+                <span class="stat-lbl">Likes</span>
+            </div>
+        </div>
+    </div>
+
+    <section class="profil-activity">
+        <div class="profil-activity-wrap">
+            <div class="activity-list" id="posts-grid">
+                <p class="activity-empty">Chargement…</p>
+            </div>
+        </div>
+    </section>
+
+    <main style="display:none;">
+    </main>
+
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/utils.js"></script>
+    <script src="/assets/js/profilreseau.js"></script>
+</body>
+
+</html>

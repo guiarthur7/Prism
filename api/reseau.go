@@ -67,7 +67,3 @@ func getUserByUsernameHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(u)
 }
-
-func getPostByHandler(w http.ResponseWriter, r *http.Request) {
-
-}
