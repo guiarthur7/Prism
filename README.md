@@ -180,7 +180,7 @@ PasswordResetTokens (id, userId, token, expiresAt, usedAt)
   <tr>
     <td align="center">
       <strong>Dyskolos</strong><br>
-      <sub>Lead Developer · Infrastructure & Hosting</sub><br>
+      <sub>Developer · Infrastructure & Hosting</sub><br>
       <a href="https://github.com/Dyskolos-Dev">@Dyskolos-Dev</a>
     </td>
     <td align="center">
