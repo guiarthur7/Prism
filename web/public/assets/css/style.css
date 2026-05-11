@@ -11,11 +11,16 @@
 	font-family: 'ChooseSpaces';
 	src: local('Inter'), local('Helvetica Neue'), local('Arial');
 	unicode-range:
-		U+0021-002F,  /* !"#$%&'()*+,-./ */
-		U+0030-0039,  /* 0–9 */
-		U+003A-0040,  /* :;<=>?@ */
-		U+005B-0060,  /* [\]^_` */
-		U+007B-007E;  /* {|}~ */
+		U+0021-002F,
+		/* !"#$%&'()*+,-./ */
+		U+0030-0039,
+		/* 0–9 */
+		U+003A-0040,
+		/* :;<=>?@ */
+		U+005B-0060,
+		/* [\]^_` */
+		U+007B-007E;
+	/* {|}~ */
 	font-weight: normal;
 	font-style: normal;
 }
@@ -24,6 +29,11 @@
 	margin: 0;
 	padding: 0;
 	box-sizing: border-box;
+}
+
+button:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
 }
 
 body {
