@@ -3,6 +3,7 @@ let currentSort = 'tous';
 let sortDirection = 'desc'; 
 let searchQuery = '';
 let minLikes = 0;
+let minComs = 0;
 
 function buildCard(p) {
     return '<a class="post-card" href="/post.html?id=' + p.id + '">' +
@@ -28,7 +29,12 @@ function renderPosts() {
         );
     }
 
-    posts = posts.filter(p => (p.nbLikes || 0) >= minLikes);
+    if (minLikes > 0) {
+        posts = posts.filter(p => (p.nbLikes || 0) === minLikes);
+    }
+    if (minComs > 0) {
+        posts = posts.filter(p => (p.nbComments || 0) === minComs);
+    }
 
     if (currentSort === 'recents') {
         posts.sort((a, b) => (new Date(b.date) - new Date(a.date)) * modifier);
@@ -73,7 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', function () {
             const newSort = this.getAttribute('data-sort');
-
             if (currentSort === newSort) {
                 sortDirection = (sortDirection === 'desc') ? 'asc' : 'desc';
             } else {
@@ -85,14 +90,21 @@ document.addEventListener('DOMContentLoaded', () => {
             renderPosts();
         });
     });
-    const likeRange = document.getElementById('like-range');
-    const rangeValue = document.getElementById('range-value');
 
-    if (likeRange) {
-    likeRange.addEventListener('input', function() {
-        minLikes = parseInt(this.value);
-        rangeValue.textContent = minLikes;
-        renderPosts();
-    });
-}
+    const likeInput = document.getElementById('like-min-input');
+    const comsInput = document.getElementById('coms-min-input');
+
+    if (likeInput) {
+        likeInput.addEventListener('input', function() {
+            minLikes = parseInt(this.value) || 0;
+            renderPosts();
+        });
+    }
+
+    if (comsInput) {
+        comsInput.addEventListener('input', function() {
+            minComs = parseInt(this.value) || 0;
+            renderPosts();
+        });
+    }
 });
