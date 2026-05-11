@@ -1,5 +1,6 @@
 let allPosts = [];
 let currentSort = 'tous';
+let sortDirection = 'desc'; 
 let searchQuery = '';
 
 function buildCard(p) {
@@ -17,19 +18,23 @@ function buildCard(p) {
 
 function renderPosts() {
     let posts = allPosts.slice();
+    const modifier = sortDirection === 'desc' ? 1 : -1;
+
     if (searchQuery) {
         posts = posts.filter(p =>
             p.titre.toLowerCase().includes(searchQuery) ||
             p.username.toLowerCase().includes(searchQuery)
         );
     }
+
     if (currentSort === 'recents') {
-        posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+        posts.sort((a, b) => (new Date(b.date) - new Date(a.date)) * modifier);
     } else if (currentSort === 'populaires') {
-        posts.sort((a, b) => (b.nbLikes || 0) - (a.nbLikes || 0));
+        posts.sort((a, b) => ((b.nbLikes || 0) - (a.nbLikes || 0)) * modifier);
     } else if (currentSort === 'commentes') {
-        posts.sort((a, b) => (b.nbComments || 0) - (a.nbComments || 0));
+        posts.sort((a, b) => ((b.nbComments || 0) - (a.nbComments || 0)) * modifier);
     }
+
     const list = document.getElementById('post-list');
     if (posts.length === 0) {
         list.innerHTML = '<p style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:14px;">Aucun post trouvé.</p>';
@@ -51,7 +56,7 @@ async function loadPosts() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    checkAuth();
+    if (typeof checkAuth === 'function') checkAuth();
     loadPosts();
 
     const searchInput = document.querySelector('.search-bar input');
@@ -62,12 +67,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    document.querySelectorAll('.filter-btn').forEach(function (btn) {
+    document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', function () {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const map = { 'Tous': 'tous', 'Récents': 'recents', 'Populaires': 'populaires', 'Commentés': 'commentes' };
-            currentSort = map[this.textContent] || 'tous';
+            const newSort = this.getAttribute('data-sort');
+
+            if (currentSort === newSort) {
+                sortDirection = (sortDirection === 'desc') ? 'asc' : 'desc';
+            } else {
+                sortDirection = 'desc';
+                currentSort = newSort;
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            }
             renderPosts();
         });
     });

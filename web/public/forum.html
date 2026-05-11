@@ -14,7 +14,6 @@
 </head>
 
 <body>
-
 	<header>
 		<div class="header-brand">
 			<a href="/index.html">
@@ -25,12 +24,10 @@
 				<div class="brand-underline"></div>
 			</div>
 		</div>
-
 		<nav class="header-nav">
 			<a href="/forum.html" class="nav-link active">Forum</a>
 			<a href="/reseau.html" class="nav-link">Réseau</a>
 		</nav>
-
 		<div class="header-buttons">
 			<a href="/profil.html" class="btn-account" id="account-btn">
 				<div class="account-avatar" id="account-avatar">
@@ -49,21 +46,19 @@
 		<div class="forum-container">
 			<h1 class="forum-title">Forum</h1>
 			<p class="forum-subtitle">Tous les posts de la communauté</p>
-
 			<div class="forum-toolbar">
 				<div class="search-bar">
 					<span class="slash">/</span>
 					<input type="text" placeholder="Rechercher des posts, membres...">
 				</div>
 				<div class="forum-filters">
-					<button class="filter-btn active">Tous</button>
-					<button class="filter-btn">Récents</button>
-					<button class="filter-btn">Populaires</button>
-					<button class="filter-btn">Commentés</button>
+					<button class="filter-btn active" data-sort="tous">Tous</button>
+					<button class="filter-btn" data-sort="recents">Récents</button>
+					<button class="filter-btn" data-sort="populaires">Populaires</button>
+					<button class="filter-btn" data-sort="commentes">Commentés</button>
 				</div>
 				<a href="createpost.html" class="btn-new-post">Nouveau post</a>
 			</div>
-
 			<div class="post-list" id="post-list">
 				<p style="color:#8491AF;font-family:'Inter',sans-serif;font-size:14px;">Chargement...</p>
 			</div>
@@ -75,7 +70,6 @@
 	<script src="/assets/js/config.js"></script>
 	<script src="/assets/js/utils.js"></script>
 	<script src="/assets/js/forum.js"></script>
-
 </body>
 
 </html>
