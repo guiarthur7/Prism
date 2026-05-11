@@ -131,6 +131,43 @@
 			font-size: 13px;
 			font-family: 'Inter', sans-serif;
 		}
+		.c-optional { color: #3A4260; font-size: 11px; }
+		.c-upload-zone {
+			border: 2px dashed #252C40;
+			border-radius: 8px;
+			padding: 28px 20px;
+			text-align: center;
+			cursor: pointer;
+			transition: border-color 0.2s, background 0.2s;
+		}
+		.c-upload-zone:hover, .c-upload-zone.drag-over {
+			border-color: #5380FF;
+			background: rgba(83, 128, 255, 0.04);
+		}
+		.c-upload-placeholder { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+		.c-upload-icon { font-size: 26px; color: #3A4260; line-height: 1; }
+		.c-upload-text { font-size: 13px; font-family: 'Inter', sans-serif; color: #8491AF; }
+		.c-upload-hint { font-size: 11px; font-family: 'Inter', sans-serif; color: #3A4260; }
+		.c-upload-preview {
+			display: none;
+			align-items: center;
+			gap: 14px;
+			padding: 12px 16px;
+			background: #10121A;
+			border-radius: 8px;
+			border: 1px solid #252C40;
+			text-align: left;
+		}
+		.c-upload-thumb { max-height: 72px; max-width: 110px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
+		.c-upload-info { flex: 1; min-width: 0; }
+		.c-upload-name { font-size: 13px; font-family: 'Inter', sans-serif; color: #EDF0F6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.c-upload-size { font-size: 11px; font-family: 'Inter', sans-serif; color: #3A4260; margin-top: 2px; }
+		.c-upload-remove {
+			background: none; border: none; color: #8491AF; cursor: pointer;
+			font-size: 18px; line-height: 1; padding: 4px; flex-shrink: 0;
+			transition: color 0.15s;
+		}
+		.c-upload-remove:hover { color: #ef4444; }
 		@media (max-width: 768px) {
 			.create-wrap { padding: 28px 20px 48px; }
 			.create-card { padding: 24px; }
@@ -203,6 +240,32 @@
 					<span class="c-count" id="content-count">0 / 4000</span>
 				</div>
 
+				<div class="c-field">
+					<label class="c-label">
+						Média
+						<span class="c-optional"> — optionnel · JPG PNG GIF WEBP MP4 WEBM MOV · max 100 Mo</span>
+					</label>
+					<input type="file" id="media-input" name="media"
+						accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mov"
+						style="display:none;">
+					<div class="c-upload-zone" id="upload-zone">
+						<div class="c-upload-placeholder" id="upload-placeholder">
+							<span class="c-upload-icon">&#128247;</span>
+							<span class="c-upload-text">Clique ou glisse un fichier ici</span>
+							<span class="c-upload-hint">JPG · PNG · GIF · WEBP · MP4 · WEBM · MOV · max 100 Mo</span>
+						</div>
+						<div class="c-upload-preview" id="upload-preview">
+							<img class="c-upload-thumb" id="upload-thumb" src="" alt="" style="display:none;">
+							<div class="c-upload-info">
+								<div class="c-upload-name" id="upload-name"></div>
+								<div class="c-upload-size" id="upload-size"></div>
+							</div>
+							<button type="button" class="c-upload-remove" id="upload-remove" title="Retirer">&#10005;</button>
+						</div>
+					</div>
+					<div class="create-error" id="media-error" style="margin-top:6px;"></div>
+				</div>
+
 				<div class="create-actions">
 					<a href="/forum.html" class="btn-cancel-post">Annuler</a>
 					<button type="submit" class="btn-publish" id="btn-publish" disabled>Publier</button>
@@ -254,6 +317,78 @@
 
 		titleInput.addEventListener('input', updateCounters);
 		contentInput.addEventListener('input', updateCounters);
+
+		// ── Upload zone ───────────────────────────────────────
+		const ALLOWED_EXTS = ['jpg','jpeg','png','gif','webp','mp4','webm','mov'];
+		const MAX_SIZE = 100 * 1024 * 1024;
+		const mediaInput = document.getElementById('media-input');
+		const uploadZone = document.getElementById('upload-zone');
+		const uploadPlaceholder = document.getElementById('upload-placeholder');
+		const uploadPreview = document.getElementById('upload-preview');
+		const uploadThumb = document.getElementById('upload-thumb');
+		const uploadName = document.getElementById('upload-name');
+		const uploadSize = document.getElementById('upload-size');
+		const mediaError = document.getElementById('media-error');
+
+		function fmtSize(bytes) {
+			if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' Ko';
+			return (bytes / (1024 * 1024)).toFixed(1) + ' Mo';
+		}
+
+		function handleFile(file) {
+			mediaError.style.display = 'none';
+			const ext = file.name.split('.').pop().toLowerCase();
+			if (!ALLOWED_EXTS.includes(ext)) {
+				mediaError.textContent = 'Format non autorisé (JPG, PNG, GIF, WEBP, MP4, WEBM, MOV).';
+				mediaError.style.display = 'block';
+				mediaInput.value = '';
+				return;
+			}
+			if (file.size > MAX_SIZE) {
+				mediaError.textContent = 'Fichier trop volumineux (max 100 Mo).';
+				mediaError.style.display = 'block';
+				mediaInput.value = '';
+				return;
+			}
+			uploadName.textContent = file.name;
+			uploadSize.textContent = fmtSize(file.size);
+			const isImage = ['jpg','jpeg','png','gif','webp'].includes(ext);
+			if (isImage) {
+				const reader = new FileReader();
+				reader.onload = e => { uploadThumb.src = e.target.result; uploadThumb.style.display = 'block'; };
+				reader.readAsDataURL(file);
+			} else {
+				uploadThumb.style.display = 'none';
+			}
+			uploadPlaceholder.style.display = 'none';
+			uploadPreview.style.display = 'flex';
+		}
+
+		uploadZone.addEventListener('click', () => mediaInput.click());
+		mediaInput.addEventListener('change', () => { if (mediaInput.files[0]) handleFile(mediaInput.files[0]); });
+
+		uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+		uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+		uploadZone.addEventListener('drop', e => {
+			e.preventDefault();
+			uploadZone.classList.remove('drag-over');
+			const file = e.dataTransfer.files[0];
+			if (file) {
+				const dt = new DataTransfer();
+				dt.items.add(file);
+				mediaInput.files = dt.files;
+				handleFile(file);
+			}
+		});
+
+		document.getElementById('upload-remove').addEventListener('click', e => {
+			e.stopPropagation();
+			mediaInput.value = '';
+			uploadThumb.src = '';
+			uploadThumb.style.display = 'none';
+			uploadPreview.style.display = 'none';
+			uploadPlaceholder.style.display = 'flex';
+		});
 
 		document.getElementById('post-form').addEventListener('submit', async function (e) {
 			e.preventDefault();

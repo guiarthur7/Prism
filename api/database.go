@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"log"
+	"os"
 	"strings"
 )
 
@@ -74,6 +75,11 @@ func InitDB() {
 	DB.Exec(`ALTER TABLE Post ADD COLUMN nbLikes INTEGER DEFAULT 0`)
 	DB.Exec(`ALTER TABLE Post ADD COLUMN nbComments INTEGER DEFAULT 0`)
 	DB.Exec(`ALTER TABLE Post ADD COLUMN nbVues INTEGER DEFAULT 0`)
+	DB.Exec(`ALTER TABLE Post ADD COLUMN media VARCHAR(255)`)
+
+	if err := os.MkdirAll("../web/public/assets/uploads", 0755); err != nil {
+		log.Println("Avertissement : impossible de créer le dossier uploads :", err)
+	}
 
 	creerTableResetTokens := `CREATE TABLE PasswordResetTokens (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -45,6 +45,18 @@
 		</div>
 	</header>
 
+	<!-- Delete confirmation modal -->
+	<div class="delete-modal-overlay" id="delete-modal-overlay">
+		<div class="delete-modal">
+			<p class="delete-modal-title">Supprimer ce post ?</p>
+			<p class="delete-modal-text">Cette action est irréversible. Le post et toutes ses données seront définitivement supprimés.</p>
+			<div class="delete-modal-btns">
+				<button class="btn-modal-cancel" id="modal-cancel-btn">Annuler</button>
+				<button class="btn-modal-confirm" id="modal-confirm-btn">Supprimer</button>
+			</div>
+		</div>
+	</div>
+
 	<main>
 		<div class="post-page-container">
 
@@ -77,12 +89,6 @@
 					</div>
 				</div>
 
-				<div class="sidebar-card">
-					<p class="sidebar-card-title">Posts similaires</p>
-					<a href="#" class="similar-post-link">Tips pour optimiser ses Photos spatiales</a>
-					<a href="#" class="similar-post-link">Discussion : meilleurs outils d'observations</a>
-					<a href="#" class="similar-post-link">Retours sur projet NASA de fin année</a>
-				</div>
 			</aside>
 
 		</div>
@@ -92,12 +98,17 @@
 
 	<script src="/assets/js/config.js"></script>
 	<script>
+		let currentUser = '';
+		let currentPostId = null;
+		let currentPostData = null;
+
 		// ── Auth ──────────────────────────────────────────────
 		async function checkAuth() {
 			try {
 				const res = await fetch(API_URL + '/api/profil', { credentials: 'include' });
 				if (res.ok) {
 					const data = await res.json();
+					currentUser = data.username;
 					updateUI(true, data.username, data.pdp);
 				} else { updateUI(false); }
 			} catch { updateUI(false); }
@@ -153,10 +164,181 @@
 		}
 
 		function avatarHtml(username, pdp) {
-			if (pdp) {
-				return '<img src="' + escHtml(pdp) + '" alt="">';
-			}
+			if (pdp) return '<img src="' + escHtml(pdp) + '" alt="">';
 			return '<span>' + escHtml(username.substring(0, 2).toUpperCase()) + '</span>';
+		}
+
+		function mediaHtml(media) {
+			if (!media) return '';
+			const ext = media.split('.').pop().toLowerCase();
+			if (['mp4', 'webm', 'mov'].includes(ext)) {
+				const type = ext === 'mov' ? 'video/quicktime' : 'video/' + ext;
+				return '<div class="post-media"><video controls><source src="' + escHtml(media) + '" type="' + type + '"></video></div>';
+			}
+			return '<div class="post-media"><img src="' + escHtml(media) + '" alt="Média du post"></div>';
+		}
+
+		// ── Edit mode ─────────────────────────────────────────
+		function startEdit() {
+			const titre = currentPostData.titre;
+			const contenu = currentPostData.content || currentPostData.contenu || '';
+			const media = currentPostData.media || '';
+			document.getElementById('post-detail-title').outerHTML =
+				'<input class="post-edit-title" id="edit-titre-input" value="' + escHtml(titre) + '">';
+			document.getElementById('post-detail-content').outerHTML =
+				'<textarea class="post-edit-content" id="edit-contenu-input">' + escHtml(contenu) + '</textarea>';
+			if (document.getElementById('post-media-block')) {
+				document.getElementById('post-media-block').remove();
+			}
+			document.getElementById('post-owner-actions').innerHTML =
+				'<div class="post-edit-actions">' +
+				  (media ? '<p style="font-size:12px;color:#8491AF;font-family:\'Inter\',sans-serif;margin:0;">Média actuel conservé sauf si tu en sélectionnes un nouveau.</p>' : '') +
+				  '<label class="c-label" style="font-size:12px;color:#8491AF;font-family:\'Inter\',sans-serif;">Nouveau média <span style="color:#3A4260;">(optionnel · JPG PNG GIF WEBP MP4 WEBM MOV · max 100 Mo)</span></label>' +
+				  '<input type="file" id="edit-media-input" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mov" style="color:#8491AF;font-family:\'Inter\',sans-serif;font-size:13px;">' +
+				  '<div class="post-edit-actions" style="margin-top:8px;">' +
+				    '<button class="btn-save-post" onclick="saveEdit()">Enregistrer</button>' +
+				    '<button class="btn-cancel-edit" onclick="loadPost()">Annuler</button>' +
+				  '</div>' +
+				'</div>';
+		}
+
+		async function saveEdit() {
+			const titre = document.getElementById('edit-titre-input').value.trim();
+			const contenu = document.getElementById('edit-contenu-input').value.trim();
+			if (!titre) return;
+			const fd = new FormData();
+			fd.append('titre', titre);
+			fd.append('contenu', contenu);
+			const mediaInput = document.getElementById('edit-media-input');
+			if (mediaInput && mediaInput.files[0]) {
+				fd.append('media', mediaInput.files[0]);
+			}
+			try {
+				const res = await fetch(API_URL + '/api/update-post?id=' + encodeURIComponent(currentPostId), {
+					method: 'PUT',
+					credentials: 'include',
+					body: fd
+				});
+				if (!res.ok) throw new Error(await res.text());
+				loadPost();
+			} catch (e) {
+				alert('Erreur : ' + (e.message || 'modification impossible'));
+			}
+		}
+
+		// ── Delete ────────────────────────────────────────────
+		function openDeleteModal() {
+			document.getElementById('delete-modal-overlay').classList.add('active');
+		}
+
+		function closeDeleteModal() {
+			document.getElementById('delete-modal-overlay').classList.remove('active');
+		}
+
+		async function confirmDelete() {
+			try {
+				const res = await fetch(API_URL + '/api/delete-post?id=' + encodeURIComponent(currentPostId), {
+					method: 'DELETE',
+					credentials: 'include'
+				});
+				if (!res.ok) throw new Error();
+				window.location.href = '/forum.html';
+			} catch {
+				closeDeleteModal();
+				alert('Erreur lors de la suppression.');
+			}
+		}
+
+		// ── Likes ─────────────────────────────────────────────
+		function updateLikeBtn(liked, count) {
+			const btn = document.getElementById('like-btn');
+			if (!btn) return;
+			btn.innerHTML = (liked ? '♥' : '♡') + ' ' + count + ' likes';
+			liked ? btn.classList.add('liked') : btn.classList.remove('liked');
+			const el = document.getElementById('info-likes');
+			if (el) el.textContent = count;
+		}
+
+		async function loadLikeStatus(postId) {
+			try {
+				const res = await fetch(API_URL + '/api/like-status?postId=' + encodeURIComponent(postId), { credentials: 'include' });
+				if (!res.ok) return;
+				const data = await res.json();
+				updateLikeBtn(data.liked, data.count);
+			} catch {}
+		}
+
+		async function toggleLike() {
+			if (!currentUser) { window.location.href = '/login.html'; return; }
+			try {
+				const res = await fetch(API_URL + '/api/toggle-like?postId=' + encodeURIComponent(currentPostId), {
+					method: 'POST', credentials: 'include'
+				});
+				if (!res.ok) throw new Error();
+				const data = await res.json();
+				updateLikeBtn(data.liked, data.count);
+			} catch {
+				loadLikeStatus(currentPostId);
+			}
+		}
+
+		// ── Comments ──────────────────────────────────────────
+		async function loadComments(postId) {
+			const list = document.getElementById('comments-list');
+			if (!list) return;
+			try {
+				const res = await fetch(API_URL + '/api/comments?postId=' + encodeURIComponent(postId));
+				if (!res.ok) throw new Error();
+				const comments = await res.json();
+				const count = comments ? comments.length : 0;
+
+				list.innerHTML = count === 0
+					? '<p class="no-comments">Aucun commentaire pour l\'instant.</p>'
+					: comments.map(c =>
+						'<div class="post-comment">' +
+						  '<div class="post-comment-head">' +
+						    '<div class="post-comment-author">' +
+						      '<div class="post-comment-avatar">' + (c.pdp ? '<img src="' + escHtml(c.pdp) + '" alt="">' : escHtml(c.username.substring(0, 2).toUpperCase())) + '</div>' +
+						      '<span class="post-comment-name">' + escHtml(c.username) + '</span>' +
+						    '</div>' +
+						    '<span class="post-comment-time">' + formatDate(c.date) + '</span>' +
+						  '</div>' +
+						  '<p class="post-comment-text">' + escHtml(c.contenu) + '</p>' +
+						'</div>'
+					).join('');
+
+				const titleEl = document.getElementById('comments-title');
+				if (titleEl) titleEl.innerHTML = 'Commentaires <span class="comments-count">(' + count + ')</span>';
+				const sidebarEl = document.getElementById('info-comments');
+				if (sidebarEl) sidebarEl.textContent = count;
+			} catch {
+				const list2 = document.getElementById('comments-list');
+				if (list2) list2.innerHTML = '<p class="no-comments">Erreur chargement commentaires.</p>';
+			}
+		}
+
+		async function submitComment() {
+			if (!currentUser) { window.location.href = '/login.html'; return; }
+			const input = document.getElementById('comment-input');
+			const contenu = input.value.trim();
+			if (!contenu) return;
+			const sendBtn = document.getElementById('comment-send-btn');
+			sendBtn.disabled = true;
+			try {
+				const res = await fetch(API_URL + '/api/comment', {
+					method: 'POST',
+					credentials: 'include',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ postId: parseInt(currentPostId), contenu })
+				});
+				if (!res.ok) throw new Error();
+				input.value = '';
+				await loadComments(currentPostId);
+			} catch {
+				alert('Erreur lors de l\'envoi du commentaire.');
+			} finally {
+				sendBtn.disabled = false;
+			}
 		}
 
 		// ── Load post ─────────────────────────────────────────
@@ -168,26 +350,34 @@
 					'<p style="color:#8491AF;font-family:\'Inter\',sans-serif;">Aucun post spécifié.</p>';
 				return;
 			}
+			currentPostId = id;
 
 			try {
 				const res = await fetch(API_URL + '/get-post?id=' + encodeURIComponent(id));
 				if (!res.ok) throw new Error();
 				const p = await res.json();
+				currentPostData = p;
 
 				document.title = escHtml(p.titre) + ' — Prism.';
 
-				// Sidebar info
 				document.getElementById('info-likes').textContent = p.nbLikes || 0;
 				document.getElementById('info-comments').textContent = p.nbComments || 0;
 				document.getElementById('info-views').textContent = p.nbVues || 1;
 				document.getElementById('info-date').textContent = formatDate(p.date);
 				document.getElementById('post-sidebar').style.display = 'flex';
 
-				// Fictional like count (same as real for sidebar, displayed on button)
-				const likesDisplay = p.nbLikes || 0;
+				const isOwner = currentUser !== '' && currentUser === p.username;
+				const rawContenu = p.content || p.contenu || '';
+
+				const ownerActionsHtml = isOwner
+					? '<div class="post-owner-actions" id="post-owner-actions">' +
+					    '<button class="btn-edit-post" onclick="startEdit()">Modifier</button>' +
+					    '<button class="btn-delete-post" onclick="openDeleteModal()">Supprimer</button>' +
+					  '</div>'
+					: '';
 
 				document.getElementById('post-main').innerHTML =
-					'<h1 class="post-detail-title">' + escHtml(p.titre) + '</h1>' +
+					'<h1 class="post-detail-title" id="post-detail-title">' + escHtml(p.titre) + '</h1>' +
 
 					'<div class="post-author-card">' +
 					  '<div class="post-author-left">' +
@@ -203,54 +393,38 @@
 					  '</div>' +
 					'</div>' +
 
-					'<div class="post-detail-content">' + escHtml(p.content || p.contenu || '') + '</div>' +
+					'<div class="post-detail-content" id="post-detail-content">' + escHtml(rawContenu) + '</div>' +
+
+					(p.media ? '<div id="post-media-block">' + mediaHtml(p.media) + '</div>' : '') +
 
 					'<div class="post-actions">' +
-					  '<button class="post-action-btn" id="like-btn">&#9829; ' + likesDisplay + ' likes</button>' +
-					  '<button class="post-action-btn" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'Copié !\').catch(()=>{})">Partager</button>' +
+					  '<button class="post-action-btn" id="like-btn">♡ ' + (p.nbLikes || 0) + ' likes</button>' +
+					  '<button class="post-action-btn" id="share-btn">Partager</button>' +
 					'</div>' +
 
+					ownerActionsHtml +
+
 					'<div class="post-comments-section">' +
-					  '<p class="post-comments-title">Commentaires (' + (p.nbComments || 3) + ')</p>' +
-
-					  '<div class="post-comment">' +
-					    '<div class="post-comment-head">' +
-					      '<div class="post-comment-author">' +
-					        '<div class="post-comment-avatar">AL</div>' +
-					        '<span class="post-comment-name">alexis_m</span>' +
-					      '</div>' +
-					      '<span class="post-comment-time">il y a 1h</span>' +
-					    '</div>' +
-					    '<p class="post-comment-text">Super retour ! Je suis d\'accord sur la lune, vaut le coup.</p>' +
-					  '</div>' +
-
-					  '<div class="post-comment">' +
-					    '<div class="post-comment-head">' +
-					      '<div class="post-comment-author">' +
-					        '<div class="post-comment-avatar">JM</div>' +
-					        '<span class="post-comment-name">julie.muskkk</span>' +
-					      '</div>' +
-					      '<span class="post-comment-time">il y a 3h</span>' +
-					    '</div>' +
-					    '<p class="post-comment-text">Merci pour ce comparatif. Des ressources pour débuter l\'observation spatiale ?</p>' +
-					  '</div>' +
-
-					  '<div class="post-comment">' +
-					    '<div class="post-comment-head">' +
-					      '<div class="post-comment-author">' +
-					        '<div class="post-comment-avatar">TB</div>' +
-					        '<span class="post-comment-name">thomas_b</span>' +
-					      '</div>' +
-					      '<span class="post-comment-time">il y a 5h</span>' +
-					    '</div>' +
-					    '<p class="post-comment-text">Canon reste mon choix pour la simplicité. Excellent article !</p>' +
-					  '</div>' +
-
+					  '<p class="post-comments-title" id="comments-title">Commentaires <span class="comments-count">(' + (p.nbComments || 0) + ')</span></p>' +
+					  '<div id="comments-list"><p class="no-comments">Chargement…</p></div>' +
 					  '<div class="post-comment-input-row">' +
-					    '<input class="post-comment-input" type="text" placeholder="Ajouter un commentaire…">' +
-					    '<button class="post-comment-send">Envoyer</button>' +
+					    '<input class="post-comment-input" id="comment-input" type="text" placeholder="' + (currentUser ? 'Ajouter un commentaire…' : 'Connectez-vous pour commenter') + '">' +
+					    '<button class="post-comment-send" id="comment-send-btn">Envoyer</button>' +
 					  '</div>' +
 					'</div>';
+
+				document.getElementById('like-btn').addEventListener('click', toggleLike);
+				document.getElementById('share-btn').addEventListener('click', function () {
+					navigator.clipboard.writeText(location.href)
+						.then(() => { this.textContent = 'Copié !'; setTimeout(() => this.textContent = 'Partager', 2000); })
+						.catch(() => {});
+				});
+				document.getElementById('comment-send-btn').addEventListener('click', submitComment);
+				document.getElementById('comment-input').addEventListener('keydown', function (e) {
+					if (e.key === 'Enter') submitComment();
+				});
+
+				await Promise.all([loadComments(p.id), loadLikeStatus(p.id)]);
 
 			} catch {
 				document.getElementById('post-main').innerHTML =
@@ -259,8 +433,14 @@
 		}
 
 		document.getElementById('logout-btn').addEventListener('click', handleLogout);
-		document.addEventListener('DOMContentLoaded', function () {
-			checkAuth();
+		document.getElementById('modal-cancel-btn').addEventListener('click', closeDeleteModal);
+		document.getElementById('modal-confirm-btn').addEventListener('click', confirmDelete);
+		document.getElementById('delete-modal-overlay').addEventListener('click', function (e) {
+			if (e.target === this) closeDeleteModal();
+		});
+
+		document.addEventListener('DOMContentLoaded', async function () {
+			await checkAuth();
 			loadPost();
 		});
 	</script>
