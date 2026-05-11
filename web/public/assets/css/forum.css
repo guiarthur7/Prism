@@ -202,6 +202,8 @@
 }
 
 .post-card {
+	display: block;
+	text-decoration: none;
 	background-color: #161C2D;
 	border: 1px solid #252C40;
 	border-left: 3px solid #5380FF;
